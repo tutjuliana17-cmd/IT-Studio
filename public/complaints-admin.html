@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — Guest Complaint Tracker</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    .gc-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .prio-vip { color:#f4c353; background:rgba(244,195,83,0.14); border:1px solid rgba(244,195,83,0.35); }
+    .prio-urgent { color:#f87171; background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.38); }
+    .prio-normal { color:#94a3b8; background:rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.3); }
+    .st-open { color:#f87171; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); }
+    .st-prog { color:#fbbf24; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); }
+    .st-done { color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(52,211,153,0.35); }
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta { display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px; }
+    .bar-track { height: 10px; border-radius: 999px; background: #0d1120; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--amber); }
+    .mr-modal-box {
+      width: min(620px, 100%); max-height: 90vh; background: #121627;
+      border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .mr-modal-body { padding: 18px 20px; overflow-y: auto; }
+    .hot-grid {
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 900px) { .hot-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
+        <button type="button" class="sidebar-toggle" id="sidebarClose"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Countdown</span></a>
+        <a href="/signage-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg><span>Digital Signage</span></a>
+        <a href="/checklist-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>IT Checklist</span></a>
+        <a href="/meeting-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Meeting Room</span></a>
+        <a href="/complaints-admin.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guest Complaint</span></a>
+        <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">Guest Complaint Tracker</span>
+          <span class="role-pill">IT Analytics</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddComp">+ Input Komplain</button>
+      </header>
+
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Guest IT Complaints &amp; Hotspots</h1>
+            <p>Track guest tech issues in 15 seconds and see which rooms or areas have recurring problems at month end.</p>
+          </div>
+        </section>
+
+        <section class="uc-stats">
+          <div class="uc-stat"><div class="uc-stat-lbl">Total Komplain</div><div class="uc-stat-num" id="stTotal">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Open / In Progress</div><div class="uc-stat-num" id="stOpen" style="color:#f87171">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Resolved</div><div class="uc-stat-num" id="stDone" style="color:var(--emerald)">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Avg Resolution</div><div class="uc-stat-num" id="stMttr" style="color:var(--amber)">-</div></div>
+        </section>
+
+        <div class="uc-toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="month" id="compMonth" style="width:auto;padding:8px 12px">
+            <button type="button" class="btn btn-primary btn-sm" data-tab="list">📋 Daftar Komplain</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-tab="hotspot">🔥 Hotspot Akhir Bulan</button>
+          </div>
+          <button type="button" class="btn btn-slate btn-sm" id="btnExportCsv">⬇ Export CSV</button>
+        </div>
+
+        <!-- LIST TAB -->
+        <section id="tabList">
+          <div class="uc-toolbar" style="margin-bottom:12px">
+            <input type="text" id="searchInput" class="uc-search" placeholder="Cari kamar, area, atau masalah...">
+            <select id="statusFilter" style="width:auto;padding:8px 12px">
+              <option value="all">Semua Status</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="uc-table-wrap">
+            <table class="uc-table">
+              <thead><tr><th>Waktu</th><th>Kamar / Area</th><th>Kategori</th><th>Prioritas</th><th>Masalah &amp; Tindakan</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="compBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- HOTSPOT TAB -->
+        <section id="tabHotspot" style="display:none">
+          <div class="hot-grid">
+            <div class="panel">
+              <h2 style="font-size:1.1rem;color:var(--amber);margin-bottom:12px">Top Kamar / Area Bermasalah</h2>
+              <div class="uc-table-wrap" style="border:0">
+                <table class="uc-table">
+                  <thead><tr><th>Kamar / Area</th><th>Jumlah</th><th>Masalah Utama</th><th>Status</th></tr></thead>
+                  <tbody id="hotspotBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <h2 style="font-size:1.1rem;color:var(--amber);margin-bottom:14px">Persentase Kategori Masalah</h2>
+              <div id="catBars"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+    </div>
+  </div>
+
+  <!-- Add / Edit Complaint Modal -->
+  <div class="modal-backdrop" id="compModal" role="dialog" aria-modal="true">
+    <div class="mr-modal-box">
+      <div class="modal-head">
+        <strong id="compModalTitle">Input Komplain Tamu</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="compModalClose">Close ✕</button>
+      </div>
+      <div class="mr-modal-body">
+        <div class="form-2col">
+          <div>
+            <label style="margin-top:0">Nomor Kamar / Area</label>
+            <input id="gcRoom" type="text" placeholder="Contoh: 308 atau BALLROOM">
+          </div>
+          <div>
+            <label style="margin-top:0">Kategori Masalah</label>
+            <select id="gcCat">
+              <option value="Wi-Fi">Wi-Fi Lambat / Putus</option>
+              <option value="TV / Casting">TV / IPTV / Casting</option>
+              <option value="Telepon">Telepon Kamar</option>
+              <option value="Keycard">Keycard / Door Lock</option>
+              <option value="Listrik / Outlet">Listrik / Charging</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-2col" style="margin-top:10px">
+          <div>
+            <label style="margin-top:0">Prioritas</label>
+            <select id="gcPrio">
+              <option value="normal">Normal</option>
+              <option value="vip">VIP Guest</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0">Sumber Laporan</label>
+            <select id="gcSource">
+              <option value="Front Office">Front Office</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Walk-in">Walk-in / Langsung</option>
+              <option value="Duty Manager">Duty Manager</option>
+              <option value="Review Online">Review Online</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Deskripsi Komplain</label>
+        <textarea id="gcIssue" placeholder="Contoh: Tamu tidak bisa connect Wi-Fi di dekat jendela kamar 308..." style="min-height:74px"></textarea>
+
+        <div class="form-2col" style="margin-top:10px">
+          <div>
+            <label style="margin-top:0">Status</label>
+            <select id="gcStatus">
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0">Tindakan / Solusi</label>
+            <input id="gcAction" type="text" placeholder="Contoh: Reset AP lantai 3">
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
+          <button type="button" class="btn btn-primary" id="gcSaveBtn">💾 Simpan Komplain</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import {
+      auth, db, isAdminUser, requireLogin, requireRole, signOut,
+      collection, query, where, getDocs, doc, setDoc, deleteDoc
+    } from '/fb.js';
+
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') appShell.classList.add('sidebar-collapsed');
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+
+    const toastEl = document.getElementById('toast');
+    let tmr;
+    const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2500); };
+
+    const now = new Date();
+    const curMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    document.getElementById('compMonth').value = curMonth;
+
+    let currentUser = null;
+    let isAdmin = false;
+    let activeId = '';
+    let activeCreatedAt = '';
+    let allMonthItems = [];
+
+    function normRoom(v) {
+      return String(v || '').trim().toUpperCase().replace(/^ROOM\s+/i, '').replace(/^KAMAR\s+/i, '').replace(/^RM\s+/i, '') || 'UNKNOWN';
+    }
+
+    function switchTab(t) {
+      document.querySelectorAll('[data-tab]').forEach(b => {
+        b.className = 'btn btn-sm ' + (b.dataset.tab === t ? 'btn-primary' : 'btn-ghost');
+      });
+      document.getElementById('tabList').style.display = t === 'list' ? 'block' : 'none';
+      document.getElementById('tabHotspot').style.display = t === 'hotspot' ? 'block' : 'none';
+    }
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+    function openModal(item) {
+      activeId = item ? item.id : '';
+      activeCreatedAt = item ? (item.createdAt || new Date().toISOString()) : new Date().toISOString();
+      document.getElementById('compModalTitle').textContent = item ? ('Edit Komplain — ' + item.room) : 'Input Komplain Tamu';
+      document.getElementById('gcRoom').value = item ? (item.room || '') : '';
+      document.getElementById('gcCat').value = item ? (item.category || 'Wi-Fi') : 'Wi-Fi';
+      document.getElementById('gcPrio').value = item ? (item.priority || 'normal') : 'normal';
+      document.getElementById('gcSource').value = item ? (item.source || 'Front Office') : 'Front Office';
+      document.getElementById('gcIssue').value = item ? (item.issue || '') : '';
+      document.getElementById('gcStatus').value = item ? (item.status || 'open') : 'open';
+      document.getElementById('gcAction').value = item ? (item.action || '') : '';
+      document.getElementById('compModal').classList.add('open');
+    }
+
+    document.getElementById('btnAddComp').onclick = () => openModal(null);
+    document.getElementById('compModalClose').onclick = () => document.getElementById('compModal').classList.remove('open');
+
+    document.getElementById('gcSaveBtn').onclick = async () => {
+      const room = normRoom(document.getElementById('gcRoom').value);
+      const issue = document.getElementById('gcIssue').value.trim();
+      if (!document.getElementById('gcRoom').value.trim() || !issue) {
+        showToast('Isi nomor kamar/area & deskripsi masalah');
+        return;
+      }
+      const st = document.getElementById('gcStatus').value;
+      const created = new Date(activeCreatedAt);
+      const month = created.getFullYear() + '-' + String(created.getMonth() + 1).padStart(2, '0');
+      const nowIso = new Date().toISOString();
+      const durationMin = st === 'resolved' ? Math.max(1, Math.round((Date.now() - created.getTime()) / 60000)) : 0;
+      const id = activeId || ('gc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+
+      await setDoc(doc(db, 'guest_complaints', id), {
+        room,
+        category: document.getElementById('gcCat').value,
+        priority: document.getElementById('gcPrio').value,
+        source: document.getElementById('gcSource').value,
+        issue,
+        action: document.getElementById('gcAction').value.trim(),
+        status: st,
+        month,
+        createdAt: activeCreatedAt,
+        resolvedAt: st === 'resolved' ? nowIso : '',
+        durationMin,
+        loggedBy: currentUser.email
+      }, { merge: true });
+
+      document.getElementById('compModal').classList.remove('open');
+      showToast('Komplain tersimpan!');
+      loadData();
+    };
+
+    function renderAll() {
+      const total = allMonthItems.length;
+      const openCnt = allMonthItems.filter(x => x.status !== 'resolved').length;
+      const doneArr = allMonthItems.filter(x => x.status === 'resolved');
+      const durations = doneArr.map(x => Number(x.durationMin) || 0).filter(n => n > 0);
+      const avg = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) + 'm' : '-';
+
+      document.getElementById('stTotal').textContent = total;
+      document.getElementById('stOpen').textContent = openCnt;
+      document.getElementById('stDone').textContent = doneArr.length;
+      document.getElementById('stMttr').textContent = avg;
+
+      // List table
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sf = document.getElementById('statusFilter').value;
+      const filtered = allMonthItems.filter(x => {
+        if (sf !== 'all' && x.status !== sf) return false;
+        if (q && !(x.room + ' ' + x.category + ' ' + x.issue + ' ' + x.action).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const roomCounts = {};
+      allMonthItems.forEach(x => { roomCounts[x.room] = (roomCounts[x.room] || 0) + 1; });
+
+      const tb = document.getElementById('compBody');
+      tb.innerHTML = '';
+      if (!filtered.length) {
+        tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px">Belum ada komplain di bulan ini.</td></tr>';
+      } else {
+        filtered.forEach(x => {
+          const tr = document.createElement('tr');
+          const dt = x.createdAt ? new Date(x.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+          const rep = roomCounts[x.room] >= 2 ? ' <span class="status-pill prio-urgent" style="font-size:0.66rem;padding:2px 6px">⚠ Berulang</span>' : '';
+          const pCls = x.priority === 'urgent' ? 'prio-urgent' : (x.priority === 'vip' ? 'prio-vip' : 'prio-normal');
+          const sCls = x.status === 'resolved' ? 'st-done' : (x.status === 'in_progress' ? 'st-prog' : 'st-open');
+          const sLbl = x.status === 'resolved' ? 'Resolved' : (x.status === 'in_progress' ? 'In Progress' : 'Open');
+
+          tr.innerHTML =
+            '<td style="font-size:0.8rem;color:var(--muted)">' + dt + '</td>' +
+            '<td><strong></strong>' + rep + '</td>' +
+            '<td>' + x.category + '</td>' +
+            '<td><span class="status-pill ' + pCls + '">' + (x.priority || 'normal').toUpperCase() + '</span></td>' +
+            '<td style="max-width:260px"><div style="font-size:0.86rem"></div><div style="font-size:0.76rem;color:var(--muted)"></div></td>' +
+            '<td><span class="status-pill ' + sCls + '">' + sLbl + '</span></td>' +
+            '<td><div style="display:flex;gap:6px"></div></td>';
+
+          tr.children[1].querySelector('strong').textContent = x.room;
+          tr.children[4].children[0].textContent = x.issue;
+          tr.children[4].children[1].textContent = x.action ? ('Solusi: ' + x.action) : ('Sumber: ' + (x.source || '-'));
+
+          const actBox = tr.children[6].querySelector('div');
+          const bEdit = document.createElement('button');
+          bEdit.type = 'button'; bEdit.className = 'btn btn-slate btn-sm'; bEdit.textContent = 'Edit';
+          bEdit.onclick = () => openModal(x);
+          actBox.append(bEdit);
+
+          if (isAdmin) {
+            const bDel = document.createElement('button');
+            bDel.type = 'button'; bDel.className = 'btn btn-danger-icon btn-sm'; bDel.textContent = '🗑';
+            bDel.onclick = async () => {
+              if (!confirm('Hapus data komplain kamar ' + x.room + '?')) return;
+              await deleteDoc(doc(db, 'guest_complaints', x.id));
+              showToast('Komplain dihapus');
+              loadData();
+            };
+            actBox.append(bDel);
+          }
+          tb.append(tr);
+        });
+      }
+
+      // Hotspot Table
+      const roomMap = {};
+      const catMap = {};
+      allMonthItems.forEach(x => {
+        if (!roomMap[x.room]) roomMap[x.room] = { room: x.room, count: 0, cats: {} };
+        roomMap[x.room].count++;
+        roomMap[x.room].cats[x.category] = (roomMap[x.room].cats[x.category] || 0) + 1;
+        catMap[x.category] = (catMap[x.category] || 0) + 1;
+      });
+      const hotRows = Object.values(roomMap).sort((a, b) => b.count - a.count);
+      const hb = document.getElementById('hotspotBody');
+      hb.innerHTML = '';
+      if (!hotRows.length) {
+        hb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">Belum ada data hotspot.</td></tr>';
+      } else {
+        hotRows.forEach(r => {
+          const topCat = Object.entries(r.cats).sort((a, b) => b[1] - a[1])[0];
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong></strong></td>' +
+            '<td>' + r.count + '×</td>' +
+            '<td>' + topCat[0] + ' (' + topCat[1] + '×)</td>' +
+            '<td><span class="status-pill ' + (r.count >= 2 ? 'prio-urgent' : 'st-done') + '">' + (r.count >= 2 ? '⚠ Berulang' : 'Normal') + '</span></td>';
+          tr.children[0].querySelector('strong').textContent = r.room;
+          hb.append(tr);
+        });
+      }
+
+      // Category Bars
+      const cb = document.getElementById('catBars');
+      cb.innerHTML = '';
+      const catRows = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      if (!catRows.length) {
+        cb.innerHTML = '<div style="color:var(--muted);font-size:0.86rem">Belum ada data kategori.</div>';
+      } else {
+        catRows.forEach(([cat, cnt]) => {
+          const pct = Math.round((cnt / total) * 100);
+          const div = document.createElement('div');
+          div.className = 'bar-row';
+          div.innerHTML =
+            '<div class="bar-meta"><strong>' + cat + '</strong><span>' + cnt + ' (' + pct + '%)</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>';
+          cb.append(div);
+        });
+      }
+    }
+
+    async function loadData() {
+      const month = document.getElementById('compMonth').value || curMonth;
+      const q = query(collection(db, 'guest_complaints'), where('month', '==', month));
+      const snap = await getDocs(q);
+      const arr = [];
+      snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+      arr.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+      allMonthItems = arr;
+      renderAll();
+    }
+
+    document.getElementById('btnExportCsv').onclick = () => {
+      const rows = [['Date','Room/Area','Category','Priority','Source','Status','Issue','Action','DurationMin','LoggedBy']];
+      allMonthItems.forEach(x => rows.push([x.createdAt, x.room, x.category, x.priority, x.source, x.status, x.issue, x.action || '', x.durationMin || 0, x.loggedBy || '']));
+      const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'guest-complaints-' + document.getElementById('compMonth').value + '.csv';
+      a.click();
+    };
+
+    document.getElementById('compMonth').onchange = loadData;
+    document.getElementById('searchInput').oninput = renderAll;
+    document.getElementById('statusFilter').onchange = renderAll;
+    document.getElementById('btnSignOut').onclick = async () => { await signOut(auth); location.replace('/'); };
+
+    currentUser = await requireRole(['admin', 'it']);
+    isAdmin = isAdminUser(currentUser);
+    document.getElementById('userEmail').textContent = currentUser.email;
+    if (isAdmin) document.getElementById('navUsers').style.display = 'flex';
+    loadData();
+  </script>
+</body>
+</html>

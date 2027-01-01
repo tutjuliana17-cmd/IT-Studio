@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — Digital Signage</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    .sg-slide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .sg-slide-card {
+      background: #0d1120;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .sg-slide-img {
+      aspect-ratio: 16 / 9;
+      background: #060812 center / cover no-repeat;
+    }
+    .sg-slide-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sg-modal-box {
+      width: min(860px, 100%);
+      max-height: 90vh;
+      background: #121627;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .sg-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+    .sg-url-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--amber);
+      background: rgba(244, 195, 83, 0.08);
+      border: 1px solid rgba(244, 195, 83, 0.24);
+      padding: 7px 10px;
+      border-radius: 8px;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Menu utama">
+      <div class="sidebar-head">
+        <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
+        <button type="button" class="sidebar-toggle" id="sidebarClose" title="Tutup sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Countdown</span></a>
+        <a href="/signage-admin.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg><span>Digital Signage</span></a>
+        <a href="/checklist-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>IT Checklist</span></a>
+        <a href="/meeting-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Meeting Room</span></a>
+        <a href="/complaints-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guest Complaint</span></a>
+        <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen" title="Buka sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">Digital Signage</span>
+          <span class="role-pill">Samsung TV</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnNewScreen">+ Add TV Screen</button>
+      </header>
+
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Samsung TV Screens</h1>
+            <p>Manage playlists, running ticker text, and unique URL Launcher links for each TV. Completely separate from live Countdowns.</p>
+          </div>
+        </section>
+
+        <p class="msg-error" id="error" style="margin-bottom:12px"></p>
+        <section class="studio-grid" id="screenGrid">
+          <div style="color:var(--muted)">Loading screens...</div>
+        </section>
+      </main>
+      <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+    </div>
+  </div>
+
+  <!-- Create/Edit Screen Modal -->
+  <div class="modal-backdrop" id="screenModal" role="dialog" aria-modal="true">
+    <div class="sg-modal-box">
+      <div class="modal-head">
+        <strong id="screenModalTitle">Manage TV Screen</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="screenModalClose">Close ✕</button>
+      </div>
+      <div class="sg-modal-body">
+        <div class="form-2col">
+          <div>
+            <label style="margin-top:0">Screen Name</label>
+            <input id="scName" type="text" placeholder="e.g. Lobby TV 1">
+          </div>
+          <div>
+            <label style="margin-top:0">Screen Status</label>
+            <select id="scStatus">
+              <option value="active">Active (On Air)</option>
+              <option value="paused">Paused</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-2col" style="margin-top:12px">
+          <div>
+            <label style="margin-top:0">Default Slide Duration (seconds)</label>
+            <input id="scDuration" type="number" min="3" max="120" value="10">
+          </div>
+          <div>
+            <label style="margin-top:0">Image Fit Mode</label>
+            <select id="scFit">
+              <option value="contain">Fit Whole Poster (Contain)</option>
+              <option value="cover">Fill Entire TV (Cover)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Running Text / Ticker (optional, shown along bottom of TV)</label>
+        <input id="scTicker" type="text" placeholder="e.g. Welcome to Aloft Jakarta Kebon Jeruk • Dinner Buffet 18:00 - 21:00">
+
+        <label>Pair Samsung TV Code (6-char code shown on TV app — leave blank if using URL directly)</label>
+        <input id="scDeviceCode" type="text" maxlength="10" placeholder="e.g. A7K2M9" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:700">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <label class="inline-check"><input type="checkbox" id="scBurnIn" checked><span>OLED Anti-Burn-In Shift</span></label>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveScreen">💾 Save Screen Settings</button>
+        </div>
+
+        <div id="slidesSection" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div>
+              <strong style="color:var(--amber)">Slideshow Images</strong>
+              <div style="font-size:0.78rem;color:var(--muted)">Each slide is auto-compressed and stored separately (no 1 MB limit).</div>
+            </div>
+            <div>
+              <input type="file" id="slideFile" accept="image/png,image/jpeg,image/webp" multiple style="display:none">
+              <button type="button" class="btn btn-slate btn-sm" id="btnAddSlide">+ Upload Slide(s)</button>
+            </div>
+          </div>
+          <div class="sg-slide-grid" id="slidesGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import {
+      auth, db, isAdminUser, requireLogin, signOut,
+      collection, query, where, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc
+    } from '/fb.js';
+
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') appShell.classList.add('sidebar-collapsed');
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+
+    const toastEl = document.getElementById('toast');
+    let tmr;
+    const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2500); };
+    const slugify = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || ('tv-' + Math.random().toString(36).slice(2, 6));
+
+    let currentUser = null;
+    let activeScreenId = '';
+    let activeSlides = [];
+
+    function loadImg(file) {
+      return new Promise((res, rej) => {
+        const u = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => { URL.revokeObjectURL(u); res(im); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not read image')); };
+        im.src = u;
+      });
+    }
+
+    async function compressSlide(file) {
+      const img = await loadImg(file);
+      const tries = [
+        { max: 1920, q: 0.78, t: 'image/webp' },
+        { max: 1600, q: 0.7, t: 'image/webp' },
+        { max: 1280, q: 0.65, t: 'image/webp' },
+        { max: 1280, q: 0.6, t: 'image/jpeg' }
+      ];
+      let out = '';
+      for (const o of tries) {
+        const sc = Math.min(1, o.max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * sc));
+        c.height = Math.max(1, Math.round(img.height * sc));
+        const cx = c.getContext('2d');
+        if (o.t === 'image/jpeg') { cx.fillStyle = '#060812'; cx.fillRect(0, 0, c.width, c.height); }
+        cx.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL(o.t, o.q);
+        if (out.length <= 750000) return out;
+      }
+      return out;
+    }
+
+    async function loadScreens() {
+      const grid = document.getElementById('screenGrid');
+      const q = isAdminUser(currentUser)
+        ? collection(db, 'signage_screens')
+        : query(collection(db, 'signage_screens'), where('ownerId', '==', currentUser.uid));
+      const snap = await getDocs(q);
+      const items = [];
+      snap.forEach(s => items.push({ id: s.id, ...s.data() }));
+      items.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+      grid.innerHTML = '';
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="empty-state"><h2>No TV screens yet</h2><p>Add your first Samsung TV screen (e.g. Lobby TV 1) to get its URL Launcher link.</p><button type="button" class="btn btn-primary" id="emptyAddBtn">+ Add TV Screen</button></div>';
+        document.getElementById('emptyAddBtn').onclick = () => openScreenModal(null);
+        return;
+      }
+
+      items.forEach(sc => {
+        const url = location.origin + '/signage/?screen=' + encodeURIComponent(sc.id);
+        const card = document.createElement('article');
+        card.className = 'studio-card';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+        const badge = document.createElement('div');
+        badge.className = 'card-title-badge';
+        badge.textContent = '📺 ' + (sc.name || sc.id);
+        const pill = document.createElement('span');
+        pill.className = 'status-pill ' + (sc.status === 'paused' ? 'status-ended' : 'status-active');
+        pill.textContent = sc.status === 'paused' ? 'Paused' : 'On Air';
+        top.append(badge, pill);
+
+        const info = document.createElement('div');
+        info.className = 'card-info';
+        const meta1 = document.createElement('div');
+        meta1.className = 'card-meta';
+        meta1.innerHTML = 'Screen ID: <strong></strong> • Duration: <strong></strong>s';
+        meta1.querySelectorAll('strong')[0].textContent = sc.id;
+        meta1.querySelectorAll('strong')[1].textContent = sc.duration || 10;
+        const urlBox = document.createElement('div');
+        urlBox.className = 'sg-url-box';
+        urlBox.textContent = url;
+        info.append(meta1, urlBox);
+
+        const acts = document.createElement('div');
+        acts.className = 'card-actions';
+        const r1 = document.createElement('div');
+        r1.className = 'action-row';
+
+        const bEdit = document.createElement('button');
+        bEdit.type = 'button'; bEdit.className = 'btn btn-primary btn-sm'; bEdit.textContent = '✏️ Manage Slides';
+        bEdit.onclick = () => openScreenModal(sc);
+
+        const bOpen = document.createElement('a');
+        bOpen.className = 'btn btn-slate btn-sm'; bOpen.href = url; bOpen.target = '_blank'; bOpen.rel = 'noopener'; bOpen.textContent = '↗ Open TV';
+
+        const bCopy = document.createElement('button');
+        bCopy.type = 'button'; bCopy.className = 'btn btn-ghost btn-sm'; bCopy.textContent = '📋 Copy URL';
+        bCopy.onclick = async () => { await navigator.clipboard.writeText(url); showToast('URL Launcher link copied!'); };
+
+        const bDel = document.createElement('button');
+        bDel.type = 'button'; bDel.className = 'btn btn-danger-icon btn-sm'; bDel.textContent = '🗑';
+        bDel.onclick = async () => {
+          if (!confirm('Delete screen "' + (sc.name || sc.id) + '"?')) return;
+          await deleteDoc(doc(db, 'signage_screens', sc.id));
+          showToast('Screen deleted');
+          loadScreens();
+        };
+
+        r1.append(bEdit, bOpen, bCopy, bDel);
+        acts.append(r1);
+        card.append(top, info, acts);
+        grid.append(card);
+      });
+    }
+
+    async function loadSlides(screenId) {
+      const sg = document.getElementById('slidesGrid');
+      sg.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">Loading slides...</div>';
+      const snap = await getDocs(collection(db, 'signage_screens', screenId, 'slides'));
+      const arr = [];
+      snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+      arr.sort((a, b) => (a.order || 0) - (b.order || 0));
+      activeSlides = arr;
+      sg.innerHTML = '';
+
+      if (!arr.length) {
+        sg.innerHTML = '<div style="color:var(--muted);font-size:0.85rem">No slides yet. Click <strong>+ Upload Slide(s)</strong> above.</div>';
+        return;
+      }
+
+      arr.forEach((sl, idx) => {
+        const c = document.createElement('div');
+        c.className = 'sg-slide-card';
+        const im = document.createElement('div');
+        im.className = 'sg-slide-img';
+        im.style.backgroundImage = 'url("' + (sl.image || '') + '")';
+
+        const b = document.createElement('div');
+        b.className = 'sg-slide-body';
+        const meta = document.createElement('div');
+        meta.style.cssText = 'font-size:0.78rem;color:var(--muted)';
+        meta.textContent = 'Slide #' + (idx + 1) + ' • ' + Math.round((sl.image || '').length / 1024) + ' KB';
+
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+
+        const bUp = document.createElement('button');
+        bUp.type = 'button'; bUp.className = 'btn btn-ghost btn-sm'; bUp.textContent = '↑'; bUp.disabled = idx === 0;
+        bUp.onclick = async () => {
+          const prev = arr[idx - 1];
+          await updateDoc(doc(db, 'signage_screens', screenId, 'slides', sl.id), { order: prev.order });
+          await updateDoc(doc(db, 'signage_screens', screenId, 'slides', prev.id), { order: sl.order });
+          loadSlides(screenId);
+        };
+
+        const bToggle = document.createElement('button');
+        bToggle.type = 'button'; bToggle.className = 'btn btn-sm ' + (sl.active === false ? 'btn-primary' : 'btn-slate');
+        bToggle.textContent = sl.active === false ? 'Show' : 'Hide';
+        bToggle.onclick = async () => {
+          await updateDoc(doc(db, 'signage_screens', screenId, 'slides', sl.id), { active: sl.active === false });
+          loadSlides(screenId);
+        };
+
+        const bDel = document.createElement('button');
+        bDel.type = 'button'; bDel.className = 'btn btn-danger-icon btn-sm'; bDel.textContent = '🗑';
+        bDel.onclick = async () => {
+          await deleteDoc(doc(db, 'signage_screens', screenId, 'slides', sl.id));
+          showToast('Slide deleted');
+          loadSlides(screenId);
+        };
+
+        row.append(bUp, bToggle, bDel);
+        b.append(meta, row);
+        c.append(im, b);
+        sg.append(c);
+      });
+    }
+
+    function openScreenModal(sc) {
+      activeScreenId = sc ? sc.id : '';
+      document.getElementById('screenModalTitle').textContent = sc ? ('Manage: ' + (sc.name || sc.id)) : 'Add New TV Screen';
+      document.getElementById('scName').value = sc ? (sc.name || '') : '';
+      document.getElementById('scStatus').value = sc ? (sc.status || 'active') : 'active';
+      document.getElementById('scDuration').value = sc ? (sc.duration || 10) : 10;
+      document.getElementById('scFit').value = sc ? (sc.fit || 'contain') : 'contain';
+      document.getElementById('scTicker').value = sc ? (sc.ticker || '') : '';
+      document.getElementById('scBurnIn').checked = sc ? (sc.antiBurnIn !== false) : true;
+      document.getElementById('scDeviceCode').value = sc ? (sc.deviceCode || '') : '';
+      document.getElementById('slidesSection').style.display = sc ? 'block' : 'none';
+      document.getElementById('screenModal').classList.add('open');
+      if (sc) loadSlides(sc.id);
+    }
+
+    document.getElementById('btnSaveScreen').onclick = async () => {
+      const name = document.getElementById('scName').value.trim();
+      if (!name) { showToast('Please enter a screen name'); return; }
+      const id = activeScreenId || slugify(name);
+      const devCode = (document.getElementById('scDeviceCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const data = {
+        ownerId: currentUser.uid,
+        deviceCode: devCode,
+        name,
+        status: document.getElementById('scStatus').value,
+        duration: Math.max(3, Number(document.getElementById('scDuration').value) || 10),
+        fit: document.getElementById('scFit').value,
+        ticker: document.getElementById('scTicker').value.trim(),
+        antiBurnIn: document.getElementById('scBurnIn').checked,
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        await setDoc(doc(db, 'signage_screens', id), data, { merge: true });
+        if (devCode) {
+          await setDoc(doc(db, 'signage_devices', devCode), { screenId: id, ownerId: currentUser.uid, updatedAt: new Date().toISOString() });
+        }
+        activeScreenId = id;
+        document.getElementById('slidesSection').style.display = 'block';
+        document.getElementById('screenModalTitle').textContent = 'Manage: ' + name;
+        showToast('Screen saved!');
+        loadScreens();
+        loadSlides(id);
+      } catch (e) {
+        showToast('Failed: ' + e.message);
+      }
+    };
+
+    document.getElementById('btnAddSlide').onclick = () => document.getElementById('slideFile').click();
+    document.getElementById('slideFile').onchange = async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || !activeScreenId) return;
+      showToast('Compressing & uploading ' + files.length + ' slide(s)...');
+      let nextOrder = activeSlides.length ? Math.max(...activeSlides.map(s => s.order || 0)) + 1 : 1;
+      for (const file of files) {
+        const dataUrl = await compressSlide(file);
+        const sid = 'slide-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        await setDoc(doc(db, 'signage_screens', activeScreenId, 'slides', sid), {
+          title: file.name,
+          image: dataUrl,
+          order: nextOrder++,
+          active: true,
+          createdAt: new Date().toISOString()
+        });
+      }
+      e.target.value = '';
+      showToast('Slides uploaded!');
+      loadSlides(activeScreenId);
+    };
+
+    document.getElementById('btnNewScreen').onclick = () => openScreenModal(null);
+    document.getElementById('screenModalClose').onclick = () => document.getElementById('screenModal').classList.remove('open');
+    document.getElementById('screenModal').onclick = e => { if (e.target.id === 'screenModal') document.getElementById('screenModal').classList.remove('open'); };
+    document.getElementById('btnSignOut').onclick = async () => { await signOut(auth); location.replace('/'); };
+
+    currentUser = await requireLogin();
+    document.getElementById('userEmail').textContent = currentUser.email;
+    if (isAdminUser(currentUser)) document.getElementById('navUsers').style.display = 'flex';
+    loadScreens().catch(e => { document.getElementById('error').textContent = e.message; });
+  </script>
+</body>
+</html>

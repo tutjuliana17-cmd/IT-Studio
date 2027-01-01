@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'tutjuliana17@gmail.com';
+    }
+    function isActiveUser() {
+      return isAdmin()
+        || (request.auth != null
+            && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active');
+    }
+    function userRole() {
+      return isAdmin()
+        ? 'admin'
+        : (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+            : '');
+    }
+    function isItOrAdmin() {
+      return isAdmin() || (isActiveUser() && userRole() != 'sales');
+    }
+
+    // Registered users (admin manages approval, role, and active/inactive)
+    match /users/{userId} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && (isAdmin()
+                        || (request.resource.data.status == 'pending'
+                            && request.resource.data.role == 'it'));
+      allow update, delete: if isAdmin();
+    }
+
+    // Countdowns (IT Staff & Super Admin only; public TV reads one by link)
+    match /countdowns/{id} {
+      allow get: if true;
+      allow list: if isAdmin() || (isItOrAdmin() && resource.data.ownerId == request.auth.uid);
+      allow create: if isAdmin() || (isItOrAdmin() && request.resource.data.ownerId == request.auth.uid);
+      allow update: if isAdmin()
+                    || (isItOrAdmin()
+                        && resource.data.ownerId == request.auth.uid
+                        && request.resource.data.ownerId == resource.data.ownerId);
+      allow delete: if isAdmin() || (isItOrAdmin() && resource.data.ownerId == request.auth.uid);
+
+      match /wishes/{wishId} {
+        allow get, list: if resource.data.approved == true
+                            || isAdmin()
+                            || (isItOrAdmin()
+                                && get(/databases/$(database)/documents/countdowns/$(id)).data.ownerId == request.auth.uid);
+        allow create: if request.resource.data.approved == false
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
+                      && request.resource.data.text.size() <= 140
+                      && request.resource.data.name is string
+                      && request.resource.data.name.size() <= 40;
+        allow update, delete: if isAdmin()
+                              || (isItOrAdmin()
+                                  && get(/databases/$(database)/documents/countdowns/$(id)).data.ownerId == request.auth.uid);
+      }
+    }
+
+    // Digital Signage (ALL active roles: admin, it, sales)
+    match /signage_screens/{screenId} {
+      allow get: if true;
+      allow list: if isAdmin() || isActiveUser();
+      allow create, update: if isAdmin() || isActiveUser();
+      allow delete: if isAdmin() || isActiveUser();
+
+      match /slides/{slideId} {
+        allow get, list: if true;
+        allow create, update, delete: if isAdmin() || isActiveUser();
+      }
+    }
+
+    match /signage_devices/{deviceCode} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin() || isActiveUser();
+    }
+
+    // Meeting Room Signage (ALL active roles: admin, it, sales)
+    match /meeting_rooms/{roomId} {
+      allow get: if true;
+      allow list, create, update, delete: if isAdmin() || isActiveUser();
+    }
+
+    // Daily IT Checklist (IT Staff & Super Admin only)
+    match /checklist_rooms/{roomId} {
+      allow get: if true;
+      allow list: if isItOrAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /checklist_staff/{staffId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /checklist_logs/{logId} {
+      allow get, list: if isItOrAdmin();
+      allow create: if request.resource.data.roomId is string
+                    && request.resource.data.staffName is string
+                    && request.resource.data.staffName.size() > 0
+                    && request.resource.data.staffName.size() <= 60;
+      allow update, delete: if isAdmin();
+    }
+
+    // Guest IT Complaint Tracker (IT Staff & Super Admin only)
+    match /guest_complaints/{complaintId} {
+      allow get, list, create, update: if isItOrAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

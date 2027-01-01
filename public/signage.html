@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — Digital Signage</title>
+  <style type="text/css">
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background-color: #060812; color: #fff; font-family: Arial, Helvetica, sans-serif;
+    }
+    .screen-root {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden;
+      transition: transform 4s ease-in-out;
+    }
+    .slide {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%; height: 100%; opacity: 0;
+      transition: opacity 0.9s ease-in-out;
+      background-color: #060812; background-position: center; background-repeat: no-repeat; background-size: contain;
+    }
+    .slide.cover { background-size: cover; }
+    .slide.active { opacity: 1; z-index: 2; }
+    .ticker-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: 54px;
+      background: rgba(10, 14, 28, 0.9); border-top: 2px solid #f4c353;
+      display: none; align-items: center; overflow: hidden;
+    }
+    .ticker-track {
+      white-space: nowrap; display: inline-block; padding-left: 100%;
+      font-size: 24px; font-weight: 700; color: #f8fafc;
+      animation: tickerMove 22s linear infinite;
+    }
+    @keyframes tickerMove {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .status-screen {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: none; text-align: center; background-color: #0b0e1a; color: #f4f6fc; z-index: 20;
+    }
+    .status-screen.show { display: table; width: 100%; height: 100%; }
+    .status-cell { display: table-cell; vertical-align: middle; padding: 32px; }
+    .status-code {
+      display: inline-block; margin-top: 16px; padding: 14px 32px;
+      border-radius: 14px; border: 2px solid #f4c353; background-color: #14192d;
+      color: #f4c353; font-size: 46px; font-weight: 800; letter-spacing: 0.16em;
+    }
+    .status-screen h1 { color: #f4c353; margin: 0 0 10px; font-size: 32px; }
+    .status-screen p { color: #9aa2c2; margin: 0; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <div class="screen-root" id="screenRoot"></div>
+  <div class="ticker-bar" id="tickerBar"><div class="ticker-track" id="tickerTrack"></div></div>
+  <div class="status-screen" id="statusScreen">
+    <div class="status-cell">
+      <h1 id="statusTitle">IT Studio Signage</h1>
+      <p id="statusMsg">Connecting...</p>
+      <div class="status-code" id="statusCode" style="display:none"></div>
+    </div>
+  </div>
+
+  <script src="/config.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var directScreen = params.get('screen') || params.get('id') || '';
+      var deviceCode = (params.get('device') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var cfg = window.FIREBASE_CONFIG;
+
+      function $(id) { return document.getElementById(id); }
+      function fromFsVal(v) {
+        if (!v) return undefined;
+        if ('stringValue' in v) return v.stringValue;
+        if ('booleanValue' in v) return v.booleanValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return Number(v.doubleValue);
+        return undefined;
+      }
+
+      var activeScreenId = directScreen;
+      var screenCfg = { name: '', status: 'active', fit: 'contain', duration: 10, ticker: '', tickerSpeed: 22, antiBurnIn: true };
+      var slides = [];
+      var curIdx = 0;
+      var slideTimer = null;
+      var lastSignature = '';
+
+      function showPairing(msg) {
+        if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+        $('screenRoot').innerHTML = '';
+        $('tickerBar').style.display = 'none';
+        $('statusScreen').className = 'status-screen show';
+        $('statusTitle').textContent = 'Connect This TV in Dashboard';
+        $('statusMsg').textContent = msg || 'Open IT Studio → Digital Signage, choose a screen, and enter this TV Code:';
+        $('statusCode').textContent = deviceCode;
+        $('statusCode').style.display = 'inline-block';
+      }
+
+      function applyScreenCfg() {
+        if (screenCfg.status === 'paused') {
+          $('tickerBar').style.display = 'none';
+          $('statusScreen').className = 'status-screen show';
+          $('statusTitle').textContent = screenCfg.name || 'Display Paused';
+          $('statusMsg').textContent = 'Paused from IT Studio Dashboard.';
+          $('statusCode').style.display = 'none';
+          return;
+        }
+        var tk = (screenCfg.ticker || '').trim();
+        if (tk) {
+          $('tickerTrack').textContent = tk;
+          $('tickerTrack').style.animationDuration = (Number(screenCfg.tickerSpeed) || 22) + 's';
+          $('tickerBar').style.display = 'flex';
+        } else {
+          $('tickerBar').style.display = 'none';
+        }
+      }
+
+      function renderSlides() {
+        if (screenCfg.status === 'paused') return;
+        var active = slides.filter(function (s) { return s.active !== false && s.image; });
+        var sig = activeScreenId + '||' + active.map(function (s) { return s.id + ':' + s.order + ':' + s.image.length; }).join('|') + '||' + (screenCfg.fit || 'contain');
+        if (!active.length) {
+          if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+          $('screenRoot').innerHTML = '';
+          $('statusScreen').className = 'status-screen show';
+          $('statusTitle').textContent = screenCfg.name || activeScreenId;
+          $('statusMsg').textContent = 'Upload slides from IT Studio → Digital Signage.';
+          $('statusCode').style.display = 'none';
+          lastSignature = sig;
+          return;
+        }
+        $('statusScreen').className = 'status-screen';
+        if (sig === lastSignature) return;
+        lastSignature = sig;
+        var rootEl = $('screenRoot');
+        rootEl.innerHTML = '';
+        for (var i = 0; i < active.length; i++) {
+          var div = document.createElement('div');
+          div.className = 'slide' + (screenCfg.fit === 'cover' ? ' cover' : '');
+          div.style.backgroundImage = 'url("' + active[i].image + '")';
+          rootEl.appendChild(div);
+        }
+        curIdx = 0;
+        showSlide(active);
+      }
+
+      function showSlide(activeList) {
+        if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+        var els = document.querySelectorAll('#screenRoot .slide');
+        if (!els.length) return;
+        if (curIdx >= els.length) curIdx = 0;
+        for (var i = 0; i < els.length; i++) {
+          if (i === curIdx) els[i].classList.add('active');
+          else els[i].classList.remove('active');
+        }
+        var cur = activeList[curIdx];
+        var sec = Number(cur && cur.duration) || Number(screenCfg.duration) || 10;
+        if (sec < 3) sec = 3;
+        if (els.length > 1) {
+          slideTimer = setTimeout(function () {
+            curIdx = (curIdx + 1) % els.length;
+            showSlide(activeList);
+          }, sec * 1000);
+        }
+      }
+
+      function loadSlides(sid) {
+        var url = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/signage_screens/' + encodeURIComponent(sid) + '/slides?pageSize=50&key=' + cfg.apiKey;
+        var x = new XMLHttpRequest();
+        x.open('GET', url);
+        x.onload = function () {
+          if (x.status !== 200) return;
+          var docs = (JSON.parse(x.responseText).documents) || [];
+          var list = [];
+          for (var i = 0; i < docs.length; i++) {
+            var parts = docs[i].name.split('/');
+            var f = docs[i].fields || {};
+            list.push({
+              id: parts[parts.length - 1],
+              image: fromFsVal(f.image) || '',
+              order: Number(fromFsVal(f.order)) || 0,
+              duration: Number(fromFsVal(f.duration)) || 0,
+              active: fromFsVal(f.active) !== false
+            });
+          }
+          list.sort(function (a, b) { return a.order - b.order; });
+          slides = list;
+          renderSlides();
+        };
+        x.send();
+      }
+
+      function loadScreen(sid) {
+        activeScreenId = sid;
+        var url = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/signage_screens/' + encodeURIComponent(sid) + '?key=' + cfg.apiKey;
+        var x = new XMLHttpRequest();
+        x.open('GET', url);
+        x.onload = function () {
+          if (x.status === 404) {
+            if (deviceCode) showPairing('Assigned screen "' + sid + '" was deleted. Pair again in Dashboard:');
+            else {
+              $('statusScreen').className = 'status-screen show';
+              $('statusTitle').textContent = 'Screen Not Found';
+              $('statusMsg').textContent = 'Signage screen "' + sid + '" does not exist.';
+            }
+            return;
+          }
+          if (x.status !== 200) return;
+          var fields = (JSON.parse(x.responseText).fields) || {};
+          for (var k in fields) {
+            var val = fromFsVal(fields[k]);
+            if (val !== undefined) screenCfg[k] = val;
+          }
+          applyScreenCfg();
+          loadSlides(sid);
+        };
+        x.send();
+      }
+
+      function pollDevice() {
+        var url = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/signage_devices/' + encodeURIComponent(deviceCode) + '?key=' + cfg.apiKey;
+        var x = new XMLHttpRequest();
+        x.open('GET', url);
+        x.onload = function () {
+          if (x.status === 200) {
+            var f = (JSON.parse(x.responseText).fields) || {};
+            var assigned = fromFsVal(f.screenId) || '';
+            if (assigned) {
+              loadScreen(assigned);
+              return;
+            }
+          }
+          showPairing();
+        };
+        x.onerror = function () {
+          if (!activeScreenId) showPairing('Waiting for network... TV Code:');
+        };
+        x.send();
+      }
+
+      // Subtle anti-burn-in drift
+      var drifts = [[0,0],[5,3],[-4,4],[-5,-3],[4,-4]];
+      var di = 0;
+      setInterval(function () {
+        if (!screenCfg.antiBurnIn) { $('screenRoot').style.transform = 'translate(0px,0px)'; return; }
+        di = (di + 1) % drifts.length;
+        $('screenRoot').style.transform = 'translate(' + drifts[di][0] + 'px,' + drifts[di][1] + 'px)';
+      }, 60000);
+
+      if (directScreen) {
+        loadScreen(directScreen);
+        setInterval(function () { loadScreen(directScreen); }, 30000);
+      } else if (deviceCode) {
+        pollDevice();
+        setInterval(pollDevice, 8000);
+      } else {
+        $('statusScreen').className = 'status-screen show';
+        $('statusTitle').textContent = 'Digital Signage';
+        $('statusMsg').textContent = 'Open using a valid ?screen= or Samsung TV app.';
+      }
+    })();
+  </script>
+</body>
+</html>

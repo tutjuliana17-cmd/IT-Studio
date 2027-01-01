@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — User Control</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Menu utama">
+      <div class="sidebar-head">
+        <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
+        <button type="button" class="sidebar-toggle" id="sidebarClose" title="Tutup sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Countdown</span></a>
+        <a href="/signage-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg><span>Digital Signage</span></a>
+        <a href="/checklist-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>IT Checklist</span></a>
+        <a href="/meeting-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Meeting Room</span></a>
+        <a href="/complaints-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guest Complaint</span></a>
+        <a href="/users.html" class="nav-item active" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen" title="Buka sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">User Control</span>
+          <span class="role-pill">Admin</span>
+        </div>
+        <button type="button" class="btn btn-slate btn-sm" id="btnRefresh">↻ Refresh</button>
+      </header>
+
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Registered Users</h1>
+            <p>Approve new registration requests, view all users, and toggle accounts active or inactive.</p>
+          </div>
+        </section>
+
+        <section class="uc-stats">
+          <div class="uc-stat"><div class="uc-stat-lbl">Total Users</div><div class="uc-stat-num" id="stTotal">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Pending Approval</div><div class="uc-stat-num" id="stPending" style="color:#fbbf24">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Active</div><div class="uc-stat-num" id="stActive" style="color:var(--emerald)">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Inactive</div><div class="uc-stat-num" id="stInactive" style="color:var(--danger)">0</div></div>
+        </section>
+
+        <div class="uc-toolbar">
+          <div class="uc-tabs">
+            <button type="button" class="btn btn-primary btn-sm" data-filter="all">All</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-filter="pending">Pending</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-filter="active">Active</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-filter="inactive">Inactive</button>
+          </div>
+          <input type="text" id="searchInput" class="uc-search" placeholder="Search email...">
+        </div>
+
+        <p class="msg-error" id="error" style="margin-bottom:12px"></p>
+
+        <div class="uc-table-wrap">
+          <table class="uc-table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Registered</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="5" style="color:var(--muted)">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+      <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import {
+      auth, db, ADMIN_EMAIL, requireAdmin, signOut,
+      collection, getDocs, doc, updateDoc, deleteDoc
+    } from '/fb.js';
+
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') {
+      appShell.classList.add('sidebar-collapsed');
+    }
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+
+    const toastEl = document.getElementById('toast');
+    let tmr;
+    function showToast(m) {
+      toastEl.textContent = m;
+      toastEl.classList.add('show');
+      clearTimeout(tmr);
+      tmr = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    }
+
+    let allUsers = [];
+    let activeFilter = 'all';
+
+    function renderUsers() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('stTotal').textContent = allUsers.length;
+      document.getElementById('stPending').textContent = allUsers.filter(u => u.status === 'pending').length;
+      document.getElementById('stActive').textContent = allUsers.filter(u => u.status === 'active').length;
+      document.getElementById('stInactive').textContent = allUsers.filter(u => u.status === 'inactive').length;
+
+      document.querySelectorAll('.uc-tabs button').forEach(b => {
+        const on = b.dataset.filter === activeFilter;
+        b.className = 'btn btn-sm ' + (on ? 'btn-primary' : 'btn-ghost');
+      });
+
+      const rows = allUsers.filter(u => {
+        if (activeFilter !== 'all' && u.status !== activeFilter) return false;
+        if (q && !(u.email || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('usersBody');
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px">No matching users found.</td></tr>';
+        return;
+      }
+
+      rows.forEach(u => {
+        const isSuper = (u.email || '').toLowerCase() === ADMIN_EMAIL;
+        const tr = document.createElement('tr');
+
+        const tdEmail = document.createElement('td');
+        tdEmail.innerHTML = '<strong></strong>';
+        tdEmail.querySelector('strong').textContent = u.email || u.id;
+
+        const tdRole = document.createElement('td');
+        if (isSuper) {
+          tdRole.innerHTML = '<span class="role-pill">Super Admin</span>';
+        } else {
+          const rSel = document.createElement('select');
+          rSel.style.cssText = 'width:auto;padding:6px 10px;font-size:0.8rem';
+          rSel.innerHTML = '<option value="it">IT Staff</option><option value="sales">Sales &amp; Banquet</option>';
+          rSel.value = (u.role === 'sales') ? 'sales' : 'it';
+          rSel.onchange = async () => {
+            await updateDoc(doc(db, 'users', u.id), { role: rSel.value });
+            showToast('Role updated to ' + (rSel.value === 'sales' ? 'Sales & Banquet' : 'IT Staff'));
+          };
+          tdRole.append(rSel);
+        }
+
+        const tdDate = document.createElement('td');
+        tdDate.style.color = 'var(--muted)';
+        tdDate.textContent = u.createdAt ? new Date(u.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+
+        const tdStatus = document.createElement('td');
+        const pill = document.createElement('span');
+        const st = u.status || 'pending';
+        pill.className = 'status-pill ' + (st === 'active' ? 'status-active' : (st === 'inactive' ? 'status-inactive' : 'status-pending'));
+        pill.textContent = st === 'active' ? 'Active' : (st === 'inactive' ? 'Inactive' : 'Pending');
+        tdStatus.append(pill);
+
+        const tdAct = document.createElement('td');
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+
+        if (isSuper) {
+          wrap.innerHTML = '<span style="font-size:0.78rem;color:var(--muted)">Protected</span>';
+        } else {
+          if (st === 'pending') {
+            const bApp = document.createElement('button');
+            bApp.type = 'button';
+            bApp.className = 'btn btn-primary btn-sm';
+            bApp.textContent = '✓ Approve';
+            bApp.onclick = async () => {
+              await updateDoc(doc(db, 'users', u.id), { status: 'active' });
+              showToast('Approved ' + u.email);
+              loadUsers();
+            };
+            wrap.append(bApp);
+          } else if (st === 'active') {
+            const bOff = document.createElement('button');
+            bOff.type = 'button';
+            bOff.className = 'btn btn-slate btn-sm';
+            bOff.textContent = 'Nonaktifkan';
+            bOff.onclick = async () => {
+              await updateDoc(doc(db, 'users', u.id), { status: 'inactive' });
+              showToast('Deactivated ' + u.email);
+              loadUsers();
+            };
+            wrap.append(bOff);
+          } else {
+            const bOn = document.createElement('button');
+            bOn.type = 'button';
+            bOn.className = 'btn btn-primary btn-sm';
+            bOn.textContent = 'Aktifkan';
+            bOn.onclick = async () => {
+              await updateDoc(doc(db, 'users', u.id), { status: 'active' });
+              showToast('Activated ' + u.email);
+              loadUsers();
+            };
+            wrap.append(bOn);
+          }
+
+          const bDel = document.createElement('button');
+          bDel.type = 'button';
+          bDel.className = 'btn btn-danger-icon btn-sm';
+          bDel.title = 'Delete user record';
+          bDel.textContent = '🗑';
+          bDel.onclick = async () => {
+            if (!confirm('Hapus akun "' + (u.email || u.id) + '" dari daftar?')) return;
+            await deleteDoc(doc(db, 'users', u.id));
+            showToast('User removed');
+            loadUsers();
+          };
+          wrap.append(bDel);
+        }
+
+        tdAct.append(wrap);
+        tr.append(tdEmail, tdRole, tdDate, tdStatus, tdAct);
+        tbody.append(tr);
+      });
+    }
+
+    async function loadUsers() {
+      document.getElementById('error').textContent = '';
+      try {
+        const snap = await getDocs(collection(db, 'users'));
+        const arr = [];
+        snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+        arr.sort((a, b) => {
+          const order = { pending: 0, active: 1, inactive: 2 };
+          const oa = order[a.status] ?? 3;
+          const ob = order[b.status] ?? 3;
+          if (oa !== ob) return oa - ob;
+          return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0);
+        });
+        allUsers = arr;
+        renderUsers();
+      } catch (e) {
+        document.getElementById('error').textContent = 'Failed to load users: ' + e.message;
+      }
+    }
+
+    document.querySelectorAll('.uc-tabs button').forEach(b => {
+      b.onclick = () => { activeFilter = b.dataset.filter; renderUsers(); };
+    });
+    document.getElementById('searchInput').oninput = renderUsers;
+    document.getElementById('btnRefresh').onclick = loadUsers;
+    document.getElementById('btnSignOut').onclick = async () => {
+      await signOut(auth);
+      location.replace('/');
+    };
+
+    const admin = await requireAdmin();
+    document.getElementById('userEmail').textContent = admin.email;
+    await loadUsers();
+  </script>
+</body>
+</html>

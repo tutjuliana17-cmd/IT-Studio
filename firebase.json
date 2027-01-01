@@ -1,0 +1,54 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*"
+    ],
+    "rewrites": [
+      {
+        "source": "/countdown",
+        "destination": "/tv.html"
+      },
+      {
+        "source": "/countdown/",
+        "destination": "/tv.html"
+      },
+      {
+        "source": "/wish",
+        "destination": "/wish.html"
+      },
+      {
+        "source": "/wish/",
+        "destination": "/wish.html"
+      },
+      {
+        "source": "/signage",
+        "destination": "/signage.html"
+      },
+      {
+        "source": "/signage/",
+        "destination": "/signage.html"
+      },
+      {
+        "source": "/checklist",
+        "destination": "/checklist.html"
+      },
+      {
+        "source": "/checklist/",
+        "destination": "/checklist.html"
+      },
+      {
+        "source": "/meeting",
+        "destination": "/meeting.html"
+      },
+      {
+        "source": "/meeting/",
+        "destination": "/meeting.html"
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — Masuk</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    .simple-auth {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .simple-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: var(--shadow);
+    }
+    .simple-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .simple-brand h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.2rem;
+      line-height: 1;
+      margin: 0;
+    }
+    .simple-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 20px;
+    }
+    .auth-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 0.86rem;
+    }
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      color: var(--amber);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .pw-row { position: relative; }
+    .pw-row input { padding-right: 78px; }
+    .pw-eye {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+  <main class="simple-auth">
+    <div class="simple-card">
+      <div class="simple-brand">
+        <span class="brand-dot"></span>
+        <h1>IT Studio</h1>
+      </div>
+      <p class="simple-sub" id="subText">Masuk untuk mengelola countdown kamu</p>
+
+      <form id="authForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+
+        <div id="pwGroup">
+          <label for="password">Password</label>
+          <div class="pw-row">
+            <input id="password" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password" minlength="6" required>
+            <button type="button" class="pw-eye" id="togglePw">Lihat</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%;margin-top:20px;padding:12px">Masuk</button>
+        <p class="msg-error" id="error"></p>
+        <p class="msg-ok" id="info" style="display:none"></p>
+      </form>
+
+      <div class="auth-links" id="linksLogin">
+        <button type="button" class="link-btn" id="goForgot">Lupa password?</button>
+        <button type="button" class="link-btn" id="goRegister">Daftar akun baru</button>
+      </div>
+      <div class="auth-links" id="linksBack" style="display:none;justify-content:center">
+        <button type="button" class="link-btn" id="goLogin">← Kembali ke Login</button>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import {
+      auth, db, isAdminUser,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut,
+      doc, getDoc, setDoc
+    } from '/fb.js';
+
+    let mode = 'login'; // 'login' | 'register' | 'forgot'
+    let busyAuth = false;
+    const subText = document.getElementById('subText');
+    const pwGroup = document.getElementById('pwGroup');
+    const pwInput = document.getElementById('password');
+    const togglePw = document.getElementById('togglePw');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorEl = document.getElementById('error');
+    const infoEl = document.getElementById('info');
+    const linksLogin = document.getElementById('linksLogin');
+    const linksBack = document.getElementById('linksBack');
+
+    // Show status message if redirected from requireLogin()
+    const urlStatus = new URLSearchParams(location.search).get('status');
+    if (urlStatus === 'pending') {
+      errorEl.textContent = 'Akun kamu masih menunggu persetujuan (approve) admin.';
+    } else if (urlStatus === 'inactive') {
+      errorEl.textContent = 'Akun kamu sedang dinonaktifkan oleh admin.';
+    } else if (urlStatus === 'timeout') {
+      errorEl.textContent = 'Sesi berakhir otomatis karena tidak ada aktivitas selama 5 menit. Silakan login kembali.';
+    }
+
+    onAuthStateChanged(auth, async u => {
+      if (!u || busyAuth) return;
+      if (isAdminUser(u)) { location.replace('/dashboard.html'); return; }
+      try {
+        const snap = await getDoc(doc(db, 'users', u.uid));
+        if (snap.exists() && snap.data().status === 'active') {
+          location.replace(snap.data().role === 'sales' ? '/meeting-admin.html' : '/dashboard.html');
+        }
+      } catch (e) {}
+    });
+
+    function setMode(next) {
+      mode = next;
+      errorEl.textContent = '';
+      infoEl.style.display = 'none';
+      infoEl.textContent = '';
+      submitBtn.disabled = false;
+      if (mode === 'login') {
+        subText.textContent = 'Masuk untuk mengelola countdown kamu';
+        pwGroup.style.display = 'block';
+        pwInput.required = true;
+        pwInput.autocomplete = 'current-password';
+        submitBtn.textContent = 'Masuk';
+        linksLogin.style.display = 'flex';
+        linksBack.style.display = 'none';
+      } else if (mode === 'register') {
+        subText.textContent = 'Daftar akun baru (perlu persetujuan admin)';
+        pwGroup.style.display = 'block';
+        pwInput.required = true;
+        pwInput.autocomplete = 'new-password';
+        submitBtn.textContent = 'Minta Akses / Daftar';
+        linksLogin.style.display = 'none';
+        linksBack.style.display = 'flex';
+      } else {
+        subText.textContent = 'Masukkan email kamu untuk menerima link reset password';
+        pwGroup.style.display = 'none';
+        pwInput.required = false;
+        submitBtn.textContent = 'Kirim Link Reset';
+        linksLogin.style.display = 'none';
+        linksBack.style.display = 'flex';
+      }
+    }
+
+    document.getElementById('goRegister').onclick = () => setMode('register');
+    document.getElementById('goForgot').onclick = () => setMode('forgot');
+    document.getElementById('goLogin').onclick = () => setMode('login');
+
+    togglePw.onclick = () => {
+      const show = pwInput.type === 'password';
+      pwInput.type = show ? 'text' : 'password';
+      togglePw.textContent = show ? 'Tutup' : 'Lihat';
+    };
+
+    const friendlyError = code => {
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found')
+        return 'Email atau password salah. Silakan cek kembali.';
+      if (code === 'auth/email-already-in-use')
+        return 'Email ini sudah terdaftar. Silakan kembali ke Login.';
+      if (code === 'auth/weak-password')
+        return 'Password terlalu pendek (minimal 6 karakter).';
+      if (code === 'auth/invalid-email')
+        return 'Format email tidak valid.';
+      if (code === 'auth/too-many-requests')
+        return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+      return 'Terjadi kendala: ' + (code || 'coba lagi.');
+    };
+
+    document.getElementById('authForm').onsubmit = async e => {
+      e.preventDefault();
+      errorEl.textContent = '';
+      infoEl.style.display = 'none';
+      submitBtn.disabled = true;
+      busyAuth = true;
+
+      const email = document.getElementById('email').value.trim();
+      const pw = pwInput.value;
+
+      try {
+        if (mode === 'login') {
+          const cred = await signInWithEmailAndPassword(auth, email, pw);
+          if (isAdminUser(cred.user)) {
+            location.replace('/dashboard.html');
+            return;
+          }
+          const snap = await getDoc(doc(db, 'users', cred.user.uid));
+          if (!snap.exists()) {
+            // Existing legacy user registered before approval system -> mark pending
+            await setDoc(doc(db, 'users', cred.user.uid), {
+              uid: cred.user.uid, email: cred.user.email, role: 'user', status: 'pending',
+              createdAt: new Date().toISOString()
+            });
+            await signOut(auth);
+            errorEl.textContent = 'Akun kamu sedang menunggu persetujuan admin.';
+            busyAuth = false; submitBtn.disabled = false;
+            return;
+          }
+          const st = snap.data().status;
+          if (st !== 'active') {
+            await signOut(auth);
+            errorEl.textContent = st === 'inactive'
+              ? 'Akun kamu sedang dinonaktifkan oleh admin.'
+              : 'Akun kamu masih menunggu persetujuan (approve) admin.';
+            busyAuth = false; submitBtn.disabled = false;
+            return;
+          }
+          location.replace(snap.data().role === 'sales' ? '/meeting-admin.html' : '/dashboard.html');
+        } else if (mode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, pw);
+          await setDoc(doc(db, 'users', cred.user.uid), {
+            uid: cred.user.uid,
+            email: cred.user.email,
+            role: isAdminUser(cred.user) ? 'admin' : 'it',
+            status: isAdminUser(cred.user) ? 'active' : 'pending',
+            createdAt: new Date().toISOString()
+          });
+          if (isAdminUser(cred.user)) {
+            location.replace('/dashboard.html');
+            return;
+          }
+          await signOut(auth);
+          infoEl.textContent = 'Permintaan pendaftaran terkirim untuk ' + email + '. Silakan tunggu admin menyetujui akun kamu sebelum login.';
+          infoEl.style.display = 'block';
+          setMode('login');
+          infoEl.textContent = 'Permintaan pendaftaran terkirim untuk ' + email + '. Silakan tunggu admin menyetujui akun kamu sebelum login.';
+          infoEl.style.display = 'block';
+          busyAuth = false;
+        } else {
+          await sendPasswordResetEmail(auth, email);
+          infoEl.textContent = 'Link reset password sudah dikirim ke ' + email + '. Cek Inbox atau folder Spam.';
+          infoEl.style.display = 'block';
+          busyAuth = false;
+          submitBtn.disabled = false;
+        }
+      } catch (err) {
+        errorEl.textContent = friendlyError(err.code);
+        busyAuth = false;
+        submitBtn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

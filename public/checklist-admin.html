@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — IT Checklist</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    .cl-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+    .item-edit-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+    .item-edit-row input { flex:1; }
+    .score-good { color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(52,211,153,0.35); }
+    .score-mid  { color:#fbbf24; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); }
+    .score-low  { color:#f87171; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); }
+    .kpi-bar { height:8px; border-radius:999px; background:#0d1120; overflow:hidden; min-width:90px; margin-top:4px; }
+    .kpi-fill { height:100%; border-radius:999px; }
+    @media print {
+      body * { visibility: hidden; }
+      #qrPrintArea, #qrPrintArea * { visibility: visible; }
+      #qrPrintArea { position: fixed; inset: 0; display:flex !important; flex-direction:column; align-items:center; justify-content:center; background:#fff; color:#111; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
+        <button type="button" class="sidebar-toggle" id="sidebarClose"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Countdown</span></a>
+        <a href="/signage-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg><span>Digital Signage</span></a>
+        <a href="/checklist-admin.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>IT Checklist</span></a>
+        <a href="/meeting-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Meeting Room</span></a>
+        <a href="/complaints-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guest Complaint</span></a>
+        <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">IT Checklist</span>
+          <span class="role-pill">Daily Audit</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddRoom" style="display:none">+ Tambah Ruangan</button>
+      </header>
+
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Daily IT Checklist &amp; KPI</h1>
+            <p>Buat ruangan &amp; item checklist sendiri, cetak QR untuk tiap area, pantau riwayat, dan lihat nilai kinerja bulanan staf.</p>
+          </div>
+        </section>
+
+        <div class="cl-tabs">
+          <button type="button" class="btn btn-primary btn-sm" data-tab="rooms">📍 Ruangan &amp; QR</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-tab="logs">📋 Riwayat Harian</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-tab="kpi">📊 Nilai Bulanan (KPI)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-tab="staff" id="staffTabBtn" style="display:none">👤 Staf &amp; PIN</button>
+        </div>
+
+        <section id="tabRooms">
+          <div class="studio-grid" id="roomsGrid"><div style="color:var(--muted)">Memuat ruangan...</div></div>
+        </section>
+
+        <section id="tabLogs" style="display:none">
+          <div class="uc-toolbar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input type="month" id="logMonth" style="width:auto;padding:8px 12px">
+              <select id="logFilter" style="width:auto;padding:8px 12px">
+                <option value="all">Semua Status</option>
+                <option value="issue">Ada Issue</option>
+                <option value="ok">Semua OK</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-slate btn-sm" id="btnExportLogs">⬇ Export CSV</button>
+          </div>
+          <div class="uc-table-wrap">
+            <table class="uc-table">
+              <thead><tr><th>Tanggal &amp; Jam</th><th>Ruangan</th><th>Petugas</th><th>Hasil</th><th>Waktu</th><th>Catatan / Issue</th></tr></thead>
+              <tbody id="logsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tabKpi" style="display:none">
+          <div class="uc-toolbar">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <input type="month" id="kpiMonth" style="width:auto;padding:8px 12px">
+              <label style="margin:0;font-size:0.82rem;color:var(--muted)">Target checklist/bulan:</label>
+              <input type="number" id="kpiTarget" min="1" max="500" value="26" style="width:86px;padding:8px 10px">
+            </div>
+            <button type="button" class="btn btn-slate btn-sm" id="btnExportKpi">⬇ Export KPI CSV</button>
+          </div>
+          <div class="uc-table-wrap">
+            <table class="uc-table">
+              <thead><tr><th>Karyawan</th><th>Selesai</th><th>Skor Kepatuhan</th><th>Tepat Waktu</th><th>Issue Dilaporkan</th></tr></thead>
+              <tbody id="kpiBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tabStaff" style="display:none">
+          <div class="uc-toolbar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input type="text" id="newStaffName" placeholder="Nama Karyawan (e.g. Budi)" style="width:220px;padding:9px 12px">
+              <input type="text" id="newStaffPin" inputmode="numeric" maxlength="4" placeholder="PIN 4 angka" style="width:130px;padding:9px 12px;text-align:center">
+              <button type="button" class="btn btn-primary btn-sm" id="btnAddStaff">+ Tambah Staf</button>
+            </div>
+          </div>
+          <div class="uc-table-wrap">
+            <table class="uc-table">
+              <thead><tr><th>Nama Karyawan</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="staffBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+    </div>
+  </div>
+
+  <!-- Room Editor Modal -->
+  <div class="modal-backdrop" id="roomModal" role="dialog" aria-modal="true">
+    <div class="sg-modal-box" style="width:min(620px,100%)">
+      <div class="modal-head">
+        <strong id="roomModalTitle">Tambah Ruangan</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="roomModalClose">Close ✕</button>
+      </div>
+      <div class="sg-modal-body">
+        <div class="form-2col">
+          <div>
+            <label style="margin-top:0">Nama Ruangan / Area</label>
+            <input id="rmName" type="text" placeholder="Contoh: Server Room">
+          </div>
+          <div>
+            <label style="margin-top:0">Batas Jam Checklist (On-Time)</label>
+            <input id="rmDeadline" type="time" value="11:00">
+          </div>
+        </div>
+        <label>Daftar Item Checklist</label>
+        <div id="rmItemsList"></div>
+        <button type="button" class="btn btn-slate btn-sm" id="btnAddItem">+ Tambah Item</button>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
+          <button type="button" class="btn btn-primary" id="btnSaveRoom">💾 Simpan Ruangan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable QR Modal -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true">
+    <div class="qr-modal-box">
+      <div class="modal-head">
+        <strong id="qrTitle">QR Ruangan</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="qrClose">Close ✕</button>
+      </div>
+      <div class="qr-body" id="qrPrintArea">
+        <h2 id="qrPrintRoom" style="margin:0 0 4px;font-size:1.3rem"></h2>
+        <p class="qr-caption">Scan untuk mengisi Daily IT Checklist</p>
+        <div class="qr-card-frame"><img id="qrImg" alt="QR Code"></div>
+        <div class="qr-url-text" id="qrUrlText"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:center">
+        <button type="button" class="btn btn-slate btn-sm" id="qrCopyBtn">📋 Copy URL</button>
+        <button type="button" class="btn btn-slate btn-sm" onclick="window.print()">🖨 Print</button>
+        <a class="btn btn-primary btn-sm" id="qrDownload" download="checklist-qr.png" target="_blank" rel="noopener">⬇ Download</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import {
+      auth, db, isAdminUser, requireLogin, requireRole, signOut,
+      collection, query, where, getDocs, doc, setDoc, deleteDoc
+    } from '/fb.js';
+
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') appShell.classList.add('sidebar-collapsed');
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+
+    const toastEl = document.getElementById('toast');
+    let tmr;
+    const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2500); };
+    const slugify = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || ('room-' + Math.random().toString(36).slice(2, 6));
+
+    const now = new Date();
+    const curMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    document.getElementById('logMonth').value = curMonth;
+    document.getElementById('kpiMonth').value = curMonth;
+
+    let currentUser = null;
+    let isAdmin = false;
+    let activeRoomId = '';
+    let draftItems = [];
+    let cachedLogs = [];
+
+    function switchTab(tab) {
+      document.querySelectorAll('.cl-tabs button').forEach(b => {
+        b.className = 'btn btn-sm ' + (b.dataset.tab === tab ? 'btn-primary' : 'btn-ghost');
+      });
+      document.getElementById('tabRooms').style.display = tab === 'rooms' ? 'block' : 'none';
+      document.getElementById('tabLogs').style.display = tab === 'logs' ? 'block' : 'none';
+      document.getElementById('tabKpi').style.display = tab === 'kpi' ? 'block' : 'none';
+      document.getElementById('tabStaff').style.display = tab === 'staff' ? 'block' : 'none';
+      if (tab === 'logs') loadLogs();
+      if (tab === 'kpi') loadKpi();
+      if (tab === 'staff') loadStaff();
+    }
+    document.querySelectorAll('.cl-tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+    function renderDraftItems() {
+      const list = document.getElementById('rmItemsList');
+      list.innerHTML = '';
+      draftItems.forEach((val, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-edit-row';
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.value = val; inp.placeholder = 'Item checklist #' + (idx + 1);
+        inp.oninput = () => { draftItems[idx] = inp.value; };
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'btn btn-danger-icon btn-sm'; del.textContent = '🗑';
+        del.onclick = () => { draftItems.splice(idx, 1); renderDraftItems(); };
+        row.append(inp, del);
+        list.append(row);
+      });
+    }
+
+    function openRoomModal(room) {
+      activeRoomId = room ? room.id : '';
+      document.getElementById('roomModalTitle').textContent = room ? ('Edit: ' + room.name) : 'Tambah Ruangan Baru';
+      document.getElementById('rmName').value = room ? (room.name || '') : '';
+      document.getElementById('rmDeadline').value = room ? (room.deadline || '11:00') : '11:00';
+      draftItems = room && Array.isArray(room.items) ? [...room.items] : [''];
+      renderDraftItems();
+      document.getElementById('roomModal').classList.add('open');
+    }
+
+    document.getElementById('btnAddItem').onclick = () => { draftItems.push(''); renderDraftItems(); };
+    document.getElementById('btnAddRoom').onclick = () => openRoomModal(null);
+    document.getElementById('roomModalClose').onclick = () => document.getElementById('roomModal').classList.remove('open');
+
+    document.getElementById('btnSaveRoom').onclick = async () => {
+      const name = document.getElementById('rmName').value.trim();
+      const items = draftItems.map(s => s.trim()).filter(Boolean);
+      if (!name) { showToast('Isi nama ruangan dulu'); return; }
+      if (!items.length) { showToast('Tambahkan minimal 1 item checklist'); return; }
+      const id = activeRoomId || slugify(name);
+      await setDoc(doc(db, 'checklist_rooms', id), {
+        name,
+        deadline: document.getElementById('rmDeadline').value || '11:00',
+        items,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      document.getElementById('roomModal').classList.remove('open');
+      showToast('Ruangan tersimpan!');
+      loadRooms();
+    };
+
+    function openQr(room) {
+      const url = location.origin + '/checklist/?room=' + encodeURIComponent(room.id);
+      const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=14&data=' + encodeURIComponent(url);
+      document.getElementById('qrTitle').textContent = 'QR — ' + room.name;
+      document.getElementById('qrPrintRoom').textContent = room.name;
+      document.getElementById('qrImg').src = qrSrc;
+      document.getElementById('qrUrlText').textContent = url;
+      document.getElementById('qrDownload').href = qrSrc;
+      document.getElementById('qrCopyBtn').onclick = async () => { await navigator.clipboard.writeText(url); showToast('Link checklist disalin!'); };
+      document.getElementById('qrModal').classList.add('open');
+    }
+    document.getElementById('qrClose').onclick = () => document.getElementById('qrModal').classList.remove('open');
+
+    async function loadRooms() {
+      const grid = document.getElementById('roomsGrid');
+      const snap = await getDocs(collection(db, 'checklist_rooms'));
+      const arr = [];
+      snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+      arr.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+      grid.innerHTML = '';
+      if (!arr.length) {
+        grid.innerHTML = '<div class="empty-state"><h2>Belum ada ruangan</h2><p>' + (isAdmin ? 'Klik <strong>+ Tambah Ruangan</strong> di pojok kanan atas untuk membuat ruangan dan QR checklist.' : 'Admin belum menambahkan ruangan checklist.') + '</p></div>';
+        return;
+      }
+      arr.forEach(rm => {
+        const url = location.origin + '/checklist/?room=' + encodeURIComponent(rm.id);
+        const card = document.createElement('article');
+        card.className = 'studio-card';
+        const top = document.createElement('div');
+        top.className = 'card-top';
+        const badge = document.createElement('div');
+        badge.className = 'card-title-badge';
+        badge.textContent = '📍 ' + rm.name;
+        const pill = document.createElement('span');
+        pill.className = 'status-pill status-active';
+        pill.textContent = (rm.items ? rm.items.length : 0) + ' item';
+        top.append(badge, pill);
+
+        const info = document.createElement('div');
+        info.className = 'card-info';
+        info.innerHTML = '<div class="card-meta">Batas jam: <strong>' + (rm.deadline || '11:00') + '</strong> • ID: <strong>' + rm.id + '</strong></div>';
+
+        const acts = document.createElement('div');
+        acts.className = 'card-actions';
+        const r1 = document.createElement('div');
+        r1.className = 'action-row';
+
+        const bOpen = document.createElement('a');
+        bOpen.className = 'btn btn-primary btn-sm'; bOpen.href = url; bOpen.target = '_blank'; bOpen.textContent = '✓ Isi Checklist';
+        const bQr = document.createElement('button');
+        bQr.type = 'button'; bQr.className = 'btn btn-slate btn-sm'; bQr.textContent = '📱 QR Cetak';
+        bQr.onclick = () => openQr(rm);
+        r1.append(bOpen, bQr);
+
+        if (isAdmin) {
+          const bEdit = document.createElement('button');
+          bEdit.type = 'button'; bEdit.className = 'btn btn-ghost btn-sm'; bEdit.textContent = '✏️ Edit';
+          bEdit.onclick = () => openRoomModal(rm);
+          const bDel = document.createElement('button');
+          bDel.type = 'button'; bDel.className = 'btn btn-danger-icon btn-sm'; bDel.textContent = '🗑';
+          bDel.onclick = async () => {
+            if (!confirm('Hapus ruangan "' + rm.name + '"?')) return;
+            await deleteDoc(doc(db, 'checklist_rooms', rm.id));
+            showToast('Ruangan dihapus');
+            loadRooms();
+          };
+          r1.append(bEdit, bDel);
+        }
+        acts.append(r1);
+        card.append(top, info, acts);
+        grid.append(card);
+      });
+    }
+
+    async function fetchLogs(month) {
+      const q = query(collection(db, 'checklist_logs'), where('month', '==', month));
+      const snap = await getDocs(q);
+      const arr = [];
+      snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+      arr.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+      cachedLogs = arr;
+      return arr;
+    }
+
+    async function loadLogs() {
+      const month = document.getElementById('logMonth').value || curMonth;
+      const flt = document.getElementById('logFilter').value;
+      const rows = (await fetchLogs(month)).filter(l => flt === 'all' ? true : (flt === 'issue' ? l.issueCount > 0 : l.issueCount === 0));
+      const tb = document.getElementById('logsBody');
+      tb.innerHTML = '';
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Belum ada riwayat checklist di bulan ini.</td></tr>';
+        return;
+      }
+      rows.forEach(l => {
+        const tr = document.createElement('tr');
+        const issues = (l.items || []).filter(i => i.status === 'Issue').map(i => i.label + ': ' + i.note).join(' | ');
+        const noteText = [issues, l.overallNote].filter(Boolean).join(' • ') || '-';
+        tr.innerHTML =
+          '<td>' + l.date + ' ' + (l.time || '') + '</td>' +
+          '<td><strong>' + (l.roomName || l.roomId) + '</strong></td>' +
+          '<td>' + (l.staffName || l.userEmail || '-') + '</td>' +
+          '<td><span class="status-pill ' + (l.issueCount > 0 ? 'score-low' : 'score-good') + '">' + l.okCount + ' OK / ' + l.issueCount + ' Issue</span></td>' +
+          '<td><span class="status-pill ' + (l.onTime ? 'score-good' : 'score-mid') + '">' + (l.onTime ? 'Tepat Waktu' : 'Terlambat') + '</span></td>' +
+          '<td style="max-width:260px;font-size:0.8rem;color:var(--muted)"></td>';
+        tr.lastChild.textContent = noteText;
+        tb.append(tr);
+      });
+    }
+
+    async function loadKpi() {
+      const month = document.getElementById('kpiMonth').value || curMonth;
+      const target = Math.max(1, Number(document.getElementById('kpiTarget').value) || 26);
+      const logs = await fetchLogs(month);
+      const map = {};
+      logs.forEach(l => {
+        const em = l.staffName || l.userEmail || l.userId;
+        if (!map[em]) map[em] = { email: em, count: 0, onTime: 0, issues: 0 };
+        map[em].count++;
+        if (l.onTime) map[em].onTime++;
+        map[em].issues += (Number(l.issueCount) || 0);
+      });
+      const rows = Object.values(map).sort((a, b) => b.count - a.count);
+      const tb = document.getElementById('kpiBody');
+      tb.innerHTML = '';
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Belum ada data checklist di bulan ini.</td></tr>';
+        return;
+      }
+      rows.forEach(r => {
+        const pct = Math.min(100, Math.round((r.count / target) * 100));
+        const otPct = r.count ? Math.round((r.onTime / r.count) * 100) : 0;
+        const cls = pct >= 90 ? 'score-good' : (pct >= 75 ? 'score-mid' : 'score-low');
+        const col = pct >= 90 ? '#34d399' : (pct >= 75 ? '#fbbf24' : '#f87171');
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><strong>' + r.email + '</strong></td>' +
+          '<td>' + r.count + ' / ' + target + '</td>' +
+          '<td><span class="status-pill ' + cls + '">' + pct + '%</span><div class="kpi-bar"><div class="kpi-fill" style="width:' + pct + '%;background:' + col + '"></div></div></td>' +
+          '<td>' + otPct + '%</td>' +
+          '<td>' + r.issues + ' issue</td>';
+        tb.append(tr);
+      });
+    }
+
+    function dlCsv(filename, rows) {
+      const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = filename;
+      a.click();
+    }
+
+    document.getElementById('btnExportLogs').onclick = () => {
+      const rows = [['Date','Time','Room','Staff','OK','Issues','OnTime','Notes']];
+      cachedLogs.forEach(l => rows.push([l.date, l.time, l.roomName, l.userEmail, l.okCount, l.issueCount, l.onTime ? 'Yes' : 'No', l.overallNote || '']));
+      dlCsv('it-checklist-logs-' + document.getElementById('logMonth').value + '.csv', rows);
+    };
+    document.getElementById('btnExportKpi').onclick = () => {
+      const target = Math.max(1, Number(document.getElementById('kpiTarget').value) || 26);
+      const map = {};
+      cachedLogs.forEach(l => {
+        const em = l.staffName || l.userEmail || l.userId;
+        if (!map[em]) map[em] = { email: em, count: 0, onTime: 0, issues: 0 };
+        map[em].count++; if (l.onTime) map[em].onTime++; map[em].issues += (Number(l.issueCount) || 0);
+      });
+      const rows = [['Staff','Completed','Target','CompletionPct','OnTimePct','IssuesReported']];
+      Object.values(map).forEach(r => rows.push([r.email, r.count, target, Math.min(100, Math.round((r.count/target)*100))+'%', Math.round((r.onTime/r.count)*100)+'%', r.issues]));
+      dlCsv('it-checklist-kpi-' + document.getElementById('kpiMonth').value + '.csv', rows);
+    };
+
+    document.getElementById('logMonth').onchange = loadLogs;
+    document.getElementById('logFilter').onchange = loadLogs;
+    document.getElementById('kpiMonth').onchange = loadKpi;
+    document.getElementById('kpiTarget').oninput = loadKpi;
+    
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function loadStaff() {
+      const tb = document.getElementById('staffBody');
+      tb.innerHTML = '<tr><td colspan="3" style="color:var(--muted)">Memuat staf...</td></tr>';
+      const snap = await getDocs(collection(db, 'checklist_staff'));
+      const arr = [];
+      snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+      arr.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      tb.innerHTML = '';
+      if (!arr.length) {
+        tb.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:24px">Belum ada staf. Tambahkan nama &amp; PIN 4 angka di atas.</td></tr>';
+        return;
+      }
+      arr.forEach(st => {
+        const tr = document.createElement('tr');
+        const tdN = document.createElement('td');
+        tdN.innerHTML = '<strong></strong>';
+        tdN.querySelector('strong').textContent = st.name;
+
+        const tdS = document.createElement('td');
+        const pill = document.createElement('span');
+        pill.className = 'status-pill ' + (st.active === false ? 'score-low' : 'score-good');
+        pill.textContent = st.active === false ? 'Nonaktif' : 'Aktif';
+        tdS.append(pill);
+
+        const tdA = document.createElement('td');
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+
+        const bPin = document.createElement('button');
+        bPin.type = 'button'; bPin.className = 'btn btn-slate btn-sm'; bPin.textContent = '🔑 Reset PIN';
+        bPin.onclick = async () => {
+          const np = prompt('Masukkan PIN 4 angka baru untuk ' + st.name + ':');
+          if (!np || !/^[0-9]{4}$/.test(np.trim())) { if (np) showToast('PIN harus 4 angka'); return; }
+          const pinHash = await sha256Hex('itstudio:' + np.trim());
+          await setDoc(doc(db, 'checklist_staff', st.id), { pinHash }, { merge: true });
+          showToast('PIN diperbarui!');
+        };
+
+        const bTog = document.createElement('button');
+        bTog.type = 'button'; bTog.className = 'btn btn-ghost btn-sm'; bTog.textContent = st.active === false ? 'Aktifkan' : 'Nonaktifkan';
+        bTog.onclick = async () => {
+          await setDoc(doc(db, 'checklist_staff', st.id), { active: st.active === false }, { merge: true });
+          loadStaff();
+        };
+
+        const bDel = document.createElement('button');
+        bDel.type = 'button'; bDel.className = 'btn btn-danger-icon btn-sm'; bDel.textContent = '🗑';
+        bDel.onclick = async () => {
+          if (!confirm('Hapus staf "' + st.name + '"?')) return;
+          await deleteDoc(doc(db, 'checklist_staff', st.id));
+          loadStaff();
+        };
+
+        wrap.append(bPin, bTog, bDel);
+        tdA.append(wrap);
+        tr.append(tdN, tdS, tdA);
+        tb.append(tr);
+      });
+    }
+
+    document.getElementById('btnAddStaff').onclick = async () => {
+      const name = document.getElementById('newStaffName').value.trim();
+      const pin = document.getElementById('newStaffPin').value.trim();
+      if (!name) { showToast('Isi nama karyawan'); return; }
+      if (!/^[0-9]{4}$/.test(pin)) { showToast('PIN harus tepat 4 angka'); return; }
+      const id = slugify(name);
+      const pinHash = await sha256Hex('itstudio:' + pin);
+      await setDoc(doc(db, 'checklist_staff', id), {
+        name, pinHash, active: true, createdAt: new Date().toISOString()
+      });
+      document.getElementById('newStaffName').value = '';
+      document.getElementById('newStaffPin').value = '';
+      showToast('Staf ditambahkan!');
+      loadStaff();
+    };
+
+    document.getElementById('btnSignOut').onclick = async () => { await signOut(auth); location.replace('/'); };
+
+    currentUser = await requireRole(['admin', 'it']);
+    isAdmin = isAdminUser(currentUser);
+    document.getElementById('userEmail').textContent = currentUser.email;
+    if (isAdmin) {
+      document.getElementById('navUsers').style.display = 'flex';
+      document.getElementById('btnAddRoom').style.display = 'inline-flex';
+      document.getElementById('staffTabBtn').style.display = 'inline-flex';
+    }
+    loadRooms();
+  </script>
+</body>
+</html>

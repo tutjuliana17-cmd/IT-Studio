@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — Countdown</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Menu utama">
+      <div class="sidebar-head">
+        <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
+        <button type="button" class="sidebar-toggle" id="sidebarClose" title="Tutup sidebar" aria-label="Tutup sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Countdown</span></a>
+        <a href="/signage-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg><span>Digital Signage</span></a>
+        <a href="/checklist-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>IT Checklist</span></a>
+        <a href="/meeting-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Meeting Room</span></a>
+        <a href="/complaints-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guest Complaint</span></a>
+        <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-slate btn-sm" id="btnResetPw" style="width:100%;justify-content:flex-start">🔑 Password</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen" title="Buka sidebar" aria-label="Buka sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">Countdown</span>
+          <span class="role-pill">IT Studio</span>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/editor.html">+ Add New Countdown</a>
+      </header>
+
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Managed Countdowns</h1>
+            <p>Create countdowns, customize themes, preview live TV, and copy each display URL.</p>
+          </div>
+        </section>
+
+        <p class="msg-error" id="error" style="margin-bottom:14px"></p>
+
+        <section class="studio-grid" id="grid">
+          <div style="color:var(--muted);font-size:0.9rem">Loading countdowns...</div>
+        </section>
+      </main>
+      <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+    </div>
+  </div>
+
+  <!-- Modal Review Live TV -->
+  <div class="modal-backdrop" id="reviewModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <strong id="modalTitle">Preview TV</strong>
+          <div style="font-size:0.78rem;color:var(--muted)">Live 16:9 display preview</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="modalClose">Close ✕</button>
+      </div>
+      <div class="modal-frame-wrap">
+        <iframe id="modalFrame" title="TV Preview"></iframe>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-url" id="modalUrl"></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-slate btn-sm" id="modalCopy">📋 Copy URL</button>
+          <a class="btn btn-primary btn-sm" id="modalOpen" target="_blank" rel="noopener">↗ Open TV Tab</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- QR Code Modal -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true">
+    <div class="qr-modal-box">
+      <div class="modal-head">
+        <strong id="qrModalTitle">Guest QR Code</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="qrModalClose">Close ✕</button>
+      </div>
+      <div class="qr-body">
+        <p class="qr-caption">Guests can scan this code to follow the live countdown on their phone.</p>
+        <div class="qr-card-frame">
+          <img id="qrModalImg" alt="QR Code">
+        </div>
+        <div class="qr-url-text" id="qrModalUrl"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:center">
+        <button type="button" class="btn btn-slate btn-sm" id="qrModalCopy">📋 Copy URL</button>
+        <a class="btn btn-primary btn-sm" id="qrModalDownload" download="countdown-qr.png" target="_blank" rel="noopener">⬇ Download QR</a>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Guest Wishes Moderation Modal -->
+  <div class="modal-backdrop" id="wishModal" role="dialog" aria-modal="true">
+    <div class="wish-modal-box">
+      <div class="modal-head">
+        <div>
+          <strong id="wishModalTitle">Guest Wishes</strong>
+          <div style="font-size:0.78rem;color:var(--muted)">Approve wishes before they appear on the final countdown screen.</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="wishModalClose">Close ✕</button>
+      </div>
+      <div class="wish-tabs">
+        <button type="button" class="btn btn-primary btn-sm" id="tabPending">Pending (0)</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="tabApproved">Approved (0)</button>
+        <button type="button" class="btn btn-slate btn-sm" id="btnApproveAll" style="margin-left:auto">✓ Approve All Pending</button>
+        <button type="button" class="btn btn-slate btn-sm" id="btnWishQr">📱 Wish QR</button>
+      </div>
+      <div class="wish-list" id="wishList">Loading wishes...</div>
+      <div class="modal-foot">
+        <span class="modal-url" id="wishShareUrl"></span>
+        <button type="button" class="btn btn-slate btn-sm" id="btnCopyWishUrl">📋 Copy Wish Link</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import {
+      auth, db, isAdminUser, requireLogin, requireRole, signOut, sendPasswordResetEmail,
+      collection, query, where, getDocs, doc, deleteDoc, updateDoc
+    } from '/fb.js';
+
+    // Sidebar toggle logic (desktop collapse + mobile drawer)
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') {
+      appShell.classList.add('sidebar-collapsed');
+    }
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) {
+        appShell.classList.remove('sidebar-mobile-open');
+      } else {
+        appShell.classList.add('sidebar-collapsed');
+        localStorage.setItem('itstudio_sidebar', 'collapsed');
+      }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) {
+        appShell.classList.add('sidebar-mobile-open');
+      } else {
+        appShell.classList.remove('sidebar-collapsed');
+        localStorage.setItem('itstudio_sidebar', 'open');
+      }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => {
+      appShell.classList.remove('sidebar-mobile-open');
+    };
+
+    const grid = document.getElementById('grid');
+    const errorEl = document.getElementById('error');
+    const toastEl = document.getElementById('toast');
+    const modal = document.getElementById('reviewModal');
+    const modalFrame = document.getElementById('modalFrame');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalUrl = document.getElementById('modalUrl');
+    const modalOpen = document.getElementById('modalOpen');
+    const modalCopy = document.getElementById('modalCopy');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    const pad = n => n < 10 ? '0' + n : '' + n;
+    function fmtLeft(targetIso) {
+      const s = Math.ceil((Date.parse(targetIso) - Date.now()) / 1000);
+      if (s <= 0) return { text: 'Ended', done: true };
+      const d = Math.floor(s / 86400);
+      return {
+        text: (d ? d + 'd ' : '') + pad(Math.floor(s / 3600) % 24) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60),
+        done: false
+      };
+    }
+
+    function openReview(title, url) {
+      modalTitle.textContent = title;
+      modalUrl.textContent = url;
+      modalOpen.href = url;
+      modalFrame.src = url;
+      modalCopy.onclick = async () => {
+        await navigator.clipboard.writeText(url);
+        showToast('TV URL copied!');
+      };
+      modal.classList.add('open');
+    }
+
+    function closeReview() {
+      modal.classList.remove('open');
+      modalFrame.src = 'about:blank';
+    }
+
+    document.getElementById('modalClose').onclick = closeReview;
+
+    const qrModal = document.getElementById('qrModal');
+    document.getElementById('qrModalClose').onclick = () => qrModal.classList.remove('open');
+    qrModal.onclick = e => { if (e.target === qrModal) qrModal.classList.remove('open'); };
+
+    modal.onclick = e => { if (e.target === modal) closeReview(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReview(); });
+
+    let liveTimers = [];
+    let currentUser = null;
+
+    async function load() {
+      liveTimers.forEach(clearInterval);
+      liveTimers = [];
+      errorEl.textContent = '';
+
+      const q = query(collection(db, 'countdowns'), where('ownerId', '==', currentUser.uid));
+      const snap = await getDocs(q);
+      const items = [];
+      snap.forEach(s => items.push({ id: s.id, ...s.data() }));
+      items.sort((a, b) => Date.parse(a.target || 0) - Date.parse(b.target || 0));
+
+      grid.innerHTML = '';
+
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.innerHTML = '<h2>No countdowns yet</h2><p>Create your first countdown to customize its theme and get a unique TV display URL.</p><a class="btn btn-primary" href="/editor.html">+ Add New Countdown</a>';
+        grid.append(empty);
+        return;
+      }
+
+      items.forEach(c => {
+        const tvUrl = location.origin + '/countdown/?hotel=' + encodeURIComponent(c.slug || c.id);
+        const shortId = c.id.slice(0, 10);
+
+        const card = document.createElement('article');
+        card.className = 'studio-card';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        if (c.logo) {
+          const img = document.createElement('img');
+          img.className = 'card-logo';
+          img.src = c.logo;
+          img.alt = c.title || 'Logo';
+          top.append(img);
+        } else {
+          const tBadge = document.createElement('div');
+          tBadge.className = 'card-title-badge';
+          tBadge.textContent = '⏱ ' + (c.title || 'Untitled');
+          top.append(tBadge);
+        }
+
+        const pill = document.createElement('span');
+        pill.className = 'status-pill status-active';
+        top.append(pill);
+
+        const info = document.createElement('div');
+        info.className = 'card-info';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'card-title';
+        titleEl.textContent = c.title || 'Untitled Countdown';
+
+        const meta1 = document.createElement('div');
+        meta1.className = 'card-meta';
+        const timerSpan = document.createElement('span');
+        timerSpan.className = 'card-timer';
+        meta1.append('Slug: ');
+        const idStrong = document.createElement('strong');
+        idStrong.textContent = shortId;
+        meta1.append(idStrong, ' • Left: ', timerSpan);
+
+        const meta2 = document.createElement('div');
+        meta2.className = 'card-meta';
+        const whenStr = c.target ? new Date(c.target).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+        meta2.append('Ends: ');
+        const whenStrong = document.createElement('strong');
+        whenStrong.textContent = whenStr;
+        meta2.append(whenStrong);
+
+        info.append(titleEl, meta1, meta2);
+
+        const updateTick = () => {
+          const st = fmtLeft(c.target);
+          timerSpan.textContent = st.text;
+          pill.textContent = st.done ? 'Ended' : 'Active';
+          pill.className = 'status-pill ' + (st.done ? 'status-ended' : 'status-active');
+        };
+        updateTick();
+        liveTimers.push(setInterval(updateTick, 1000));
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const row1 = document.createElement('div');
+        row1.className = 'action-row';
+
+        const btnCustomize = document.createElement('a');
+        btnCustomize.className = 'btn btn-primary btn-sm';
+        btnCustomize.href = '/editor.html?id=' + c.id;
+        btnCustomize.textContent = '✏️ Customize';
+
+        const btnDisplay = document.createElement('a');
+        btnDisplay.className = 'btn btn-slate btn-sm';
+        btnDisplay.href = tvUrl;
+        btnDisplay.target = '_blank';
+        btnDisplay.rel = 'noopener';
+        btnDisplay.textContent = '↗ Display';
+
+        const btnCopy = document.createElement('button');
+        btnCopy.type = 'button';
+        btnCopy.className = 'btn btn-ghost btn-sm';
+        btnCopy.textContent = '📋 Copy URL';
+        btnCopy.onclick = async () => {
+          await navigator.clipboard.writeText(tvUrl);
+          btnCopy.textContent = '✓ Copied';
+          showToast('TV URL copied to clipboard');
+          setTimeout(() => btnCopy.textContent = '📋 Copy URL', 1600);
+        };
+
+        row1.append(btnCustomize, btnDisplay, btnCopy);
+
+        const row2 = document.createElement('div');
+        row2.className = 'action-row';
+
+        const btnPreview = document.createElement('button');
+        btnPreview.type = 'button';
+        btnPreview.className = 'btn btn-ghost btn-sm';
+        btnPreview.textContent = '👁 Review TV';
+        btnPreview.onclick = () => openReview(c.title || 'Preview TV', tvUrl);
+
+        const btnDelete = document.createElement('button');
+        btnDelete.type = 'button';
+        btnDelete.className = 'btn btn-danger-icon btn-sm';
+        btnDelete.title = 'Delete countdown';
+        btnDelete.textContent = '🗑';
+        btnDelete.onclick = async () => {
+          if (!confirm('Delete "' + (c.title || 'this countdown') + '"?')) return;
+          await deleteDoc(doc(db, 'countdowns', c.id));
+          showToast('Countdown deleted');
+          load();
+        };
+
+        
+        const btnQr = document.createElement('button');
+        btnQr.type = 'button';
+        btnQr.className = 'btn btn-ghost btn-sm';
+        btnQr.textContent = '📱 QR';
+        btnQr.onclick = () => {
+          const guestUrl = tvUrl + (tvUrl.includes('?') ? '&' : '?') + 'guest=1';
+          const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=14&data=' + encodeURIComponent(guestUrl);
+          document.getElementById('qrModalTitle').textContent = (c.title || 'Countdown') + ' — QR';
+          document.getElementById('qrModalImg').src = qrSrc;
+          document.getElementById('qrModalUrl').textContent = guestUrl;
+          document.getElementById('qrModalDownload').href = qrSrc;
+          document.getElementById('qrModalCopy').onclick = async () => {
+            await navigator.clipboard.writeText(guestUrl);
+            showToast('TV URL copied!');
+          };
+          document.getElementById('qrModal').classList.add('open');
+        };
+        const btnWishes = document.createElement('button');
+        btnWishes.type = 'button';
+        btnWishes.className = 'btn btn-slate btn-sm';
+        btnWishes.textContent = '💬 Wishes';
+        btnWishes.onclick = () => openWishesModal(c.slug || c.id, c.title || 'Countdown');
+        row2.append(btnPreview, btnWishes, btnQr, btnDelete);
+        actions.append(row1, row2);
+
+        card.append(top, info, actions);
+        grid.append(card);
+      });
+    }
+
+    
+    // === Guest Wishes Moderation Modal ===
+    const wishModal = document.getElementById('wishModal');
+    const wishListEl = document.getElementById('wishList');
+    const tabPending = document.getElementById('tabPending');
+    const tabApproved = document.getElementById('tabApproved');
+    let activeWishHotel = '';
+    let activeWishTitle = '';
+    let wishFilter = 'pending';
+    let loadedWishes = [];
+
+    function renderWishList() {
+      const pending = loadedWishes.filter(w => !w.approved);
+      const approved = loadedWishes.filter(w => w.approved);
+      tabPending.textContent = 'Pending (' + pending.length + ')';
+      tabApproved.textContent = 'Approved (' + approved.length + ')';
+      tabPending.className = 'btn btn-sm ' + (wishFilter === 'pending' ? 'btn-primary' : 'btn-ghost');
+      tabApproved.className = 'btn btn-sm ' + (wishFilter === 'approved' ? 'btn-primary' : 'btn-ghost');
+      document.getElementById('btnApproveAll').style.display = (wishFilter === 'pending' && pending.length > 0) ? 'inline-flex' : 'none';
+
+      const list = wishFilter === 'pending' ? pending : approved;
+      wishListEl.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'text-align:center;color:var(--muted);padding:32px 12px;font-size:0.88rem';
+        empty.textContent = wishFilter === 'pending' ? 'No pending wishes right now.' : 'No approved wishes yet.';
+        wishListEl.append(empty);
+        return;
+      }
+
+      list.forEach(w => {
+        const row = document.createElement('div');
+        row.className = 'wish-row';
+
+        const left = document.createElement('div');
+        left.style.flex = '1';
+        const txt = document.createElement('div');
+        txt.className = 'wish-row-text';
+        txt.textContent = w.text;
+        const meta = document.createElement('div');
+        meta.className = 'wish-row-meta';
+        const ts = w.createdAt ? new Date(w.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        meta.textContent = (w.name || 'Guest') + (ts ? ' • ' + ts : '');
+        left.append(txt, meta);
+
+        const acts = document.createElement('div');
+        acts.className = 'wish-row-actions';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'btn btn-sm ' + (w.approved ? 'btn-ghost' : 'btn-primary');
+        toggleBtn.textContent = w.approved ? 'Hide' : '✓ Approve';
+        toggleBtn.onclick = async () => {
+          await updateDoc(doc(db, 'countdowns', activeWishHotel, 'wishes', w.id), { approved: !w.approved });
+          showToast(w.approved ? 'Wish hidden' : 'Wish approved for TV!');
+          await refreshWishes();
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger-icon btn-sm';
+        delBtn.textContent = '🗑';
+        delBtn.onclick = async () => {
+          await deleteDoc(doc(db, 'countdowns', activeWishHotel, 'wishes', w.id));
+          showToast('Wish deleted');
+          await refreshWishes();
+        };
+
+        acts.append(toggleBtn, delBtn);
+        row.append(left, acts);
+        wishListEl.append(row);
+      });
+    }
+
+    async function refreshWishes() {
+      wishListEl.textContent = 'Loading wishes...';
+      const snap = await getDocs(collection(db, 'countdowns', activeWishHotel, 'wishes'));
+      const arr = [];
+      snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+      arr.sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
+      loadedWishes = arr;
+      renderWishList();
+    }
+
+    async function openWishesModal(hotelId, title) {
+      activeWishHotel = hotelId;
+      activeWishTitle = title;
+      wishFilter = 'pending';
+      const wishUrl = location.origin + '/wish/?hotel=' + encodeURIComponent(hotelId);
+      document.getElementById('wishModalTitle').textContent = title + ' — Guest Wishes';
+      document.getElementById('wishShareUrl').textContent = wishUrl;
+      document.getElementById('btnCopyWishUrl').onclick = async () => {
+        await navigator.clipboard.writeText(wishUrl);
+        showToast('Wish link copied!');
+      };
+      document.getElementById('btnWishQr').onclick = () => {
+        const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=14&data=' + encodeURIComponent(wishUrl);
+        document.getElementById('qrModalTitle').textContent = title + ' — Wish QR';
+        document.getElementById('qrModalImg').src = qrSrc;
+        document.getElementById('qrModalUrl').textContent = wishUrl;
+        document.getElementById('qrModalDownload').href = qrSrc;
+        document.getElementById('qrModalCopy').onclick = async () => {
+          await navigator.clipboard.writeText(wishUrl);
+          showToast('Wish link copied!');
+        };
+        document.getElementById('qrModal').classList.add('open');
+      };
+      wishModal.classList.add('open');
+      try {
+        await refreshWishes();
+      } catch (e) {
+        wishListEl.textContent = 'Could not load wishes: ' + e.message;
+      }
+    }
+
+    tabPending.onclick = () => { wishFilter = 'pending'; renderWishList(); };
+    tabApproved.onclick = () => { wishFilter = 'approved'; renderWishList(); };
+    document.getElementById('btnApproveAll').onclick = async () => {
+      const pending = loadedWishes.filter(w => !w.approved);
+      for (const w of pending) {
+        await updateDoc(doc(db, 'countdowns', activeWishHotel, 'wishes', w.id), { approved: true });
+      }
+      showToast('Approved ' + pending.length + ' wishes!');
+      await refreshWishes();
+    };
+    document.getElementById('wishModalClose').onclick = () => wishModal.classList.remove('open');
+    wishModal.onclick = e => { if (e.target === wishModal) wishModal.classList.remove('open'); };
+
+    document.getElementById('btnResetPw').onclick = async () => {
+      if (!currentUser || !currentUser.email) return;
+      try {
+        await sendPasswordResetEmail(auth, currentUser.email);
+        showToast('Password reset link sent to ' + currentUser.email);
+      } catch (e) {
+        errorEl.textContent = 'Failed to send reset link: ' + e.message;
+      }
+    };
+
+    document.getElementById('btnSignOut').onclick = async () => {
+      await signOut(auth);
+      location.replace('/');
+    };
+
+    currentUser = await requireRole(['admin', 'it']);
+    document.getElementById('userEmail').textContent = currentUser.email;
+    if (isAdminUser(currentUser)) document.getElementById('navUsers').style.display = 'flex';
+    load().catch(e => {
+      grid.innerHTML = '';
+      errorEl.textContent = 'Could not load countdowns: ' + e.message;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — Customize Countdown</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Main menu">
+      <div class="sidebar-head">
+        <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
+        <button type="button" class="sidebar-toggle" id="sidebarClose" title="Close sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Countdown</span></a>
+        <a href="/signage-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg><span>Digital Signage</span></a>
+        <a href="/checklist-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>IT Checklist</span></a>
+        <a href="/meeting-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Meeting Room</span></a>
+        <a href="/complaints-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guest Complaint</span></a>
+        <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen" title="Open sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.95rem">Customize Display</span>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="/dashboard.html">← Back to Countdown</a>
+      </header>
+
+      <main class="container">
+        <!-- Top Hotel Title + Auto Slug URL + Actions -->
+        <div class="ed-header-block">
+          <h1 class="ed-hotel-title" id="headerHotelTitle">New Countdown</h1>
+          <div class="ed-url-row">
+            <span>Display URL:</span>
+            <span class="ed-url-pill" id="displayUrlPill">...</span>
+          </div>
+          <div class="ed-top-actions">
+            <button type="button" class="btn btn-slate btn-sm" id="btnCopyUrl">📋 Copy Display URL</button>
+            <button type="button" class="btn btn-slate btn-sm" id="btnShowQr">📱 Guest QR</button>
+            <button type="button" class="btn btn-slate btn-sm" id="btnShowWishQr">💬 Wish QR</button>
+            <a class="btn btn-slate btn-sm" id="btnOpenDisplay" target="_blank" rel="noopener">↗ Open Display</a>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSave">💾 Save Changes</button>
+            <span id="saveMsg" style="font-size:0.84rem;color:var(--emerald)"></span>
+          </div>
+        </div>
+
+        <div class="ed-layout">
+          <!-- LEFT COLUMN: 4 Sections -->
+          <div>
+            <!-- 1. Branding & Media -->
+            <section class="ed-section">
+              <h2 class="ed-section-title">Property &amp; Visuals</h2>
+              <div class="form-2col">
+                <div>
+                  <label for="hotelName" style="margin-top:0">Hotel / Event Name</label>
+                  <input id="hotelName" type="text" placeholder="Aloft Hotel" maxlength="120">
+                </div>
+                <div>
+                  <label for="displayStatus" style="margin-top:0">Display Status</label>
+                  <select id="displayStatus">
+                    <option value="active">Active (Public)</option>
+                    <option value="paused">Paused (Hidden)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-2col" style="margin-top:14px">
+                <div class="media-box">
+                  <div style="font-size:0.82rem;font-weight:600">Hotel Logo (PNG/WebP recommended)</div>
+                  <div class="media-preview-area" id="logoPreviewArea">No logo uploaded</div>
+                  <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+                  <div class="media-btns">
+                    <button type="button" class="btn btn-slate btn-sm" id="btnUploadLogo">Upload Logo</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveLogo">Remove</button>
+                  </div>
+                </div>
+
+                <div class="media-box">
+                  <div style="font-size:0.82rem;font-weight:600">Custom Background Image (Optional)</div>
+                  <div class="media-preview-area" id="bgPreviewArea">Using theme gradient</div>
+                  <input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+                  <div class="media-btns">
+                    <button type="button" class="btn btn-slate btn-sm" id="btnUploadBg">Upload Background</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnRemoveBg">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="size-bar-wrap">
+                <div style="display:flex;justify-content:space-between">
+                  <span>Firestore image usage (auto-compressed)</span>
+                  <strong id="sizeText">0 KB / 900 KB</strong>
+                </div>
+                <div class="size-bar"><div class="size-fill" id="sizeFill"></div></div>
+              </div>
+            </section>
+
+            <!-- 2. Theme & Colors -->
+            <section class="ed-section">
+              <h2 class="ed-section-title">Backdrop Styles</h2>
+              <p style="margin:-6px 0 14px;font-size:0.82rem;color:var(--muted)">Pick a preset backdrop, then click Save Changes.</p>
+              <div class="tpl-grid" id="tplGrid"></div>
+            </section>
+
+            <!-- 3. Event Text & Schedule -->
+            <section class="ed-section">
+              <h2 class="ed-section-title">Countdown Details</h2>
+              <div class="form-2col" style="align-items:end">
+                <div>
+                  <label for="crestTitle" style="margin-top:0">Top Ribbon Title</label>
+                  <input id="crestTitle" type="text" placeholder="ALOFT HOTEL">
+                </div>
+                <div style="padding-bottom:10px">
+                  <label class="inline-check">
+                    <input type="checkbox" id="showCrest">
+                    <span>Display ribbon banner</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-2col" style="margin-top:12px">
+                <div>
+                  <label for="subtitle" style="margin-top:0">Eyebrow Subtitle</label>
+                  <input id="subtitle" type="text" value="Celebration Countdown">
+                </div>
+                <div>
+                  <label for="badgeText" style="margin-top:0">Header Pill Label (optional)</label>
+                  <input id="badgeText" type="text" placeholder="New Year's Eve 2027 • Aloft Hotel">
+                </div>
+              </div>
+
+              <div class="form-2col" style="margin-top:12px">
+                <div>
+                  <label for="timezone" style="margin-top:0">Timezone</label>
+                  <select id="timezone">
+                    <option value="Asia/Makassar">WITA — Bali / Makassar (UTC+8)</option>
+                    <option value="Asia/Jakarta">WIB — Jakarta (UTC+7)</option>
+                    <option value="Asia/Jayapura">WIT — Jayapura (UTC+9)</option>
+                    <option value="UTC">UTC</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="langSel" style="margin-top:0">Default Language</label>
+                  <select id="langSel">
+                    <option value="EN">English (EN)</option>
+                    <option value="ID">Bahasa Indonesia (ID)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-2col" style="margin-top:12px">
+                <div>
+                  <label for="targetMode" style="margin-top:0">Countdown Target</label>
+                  <select id="targetMode">
+                    <option value="auto_ny">Auto Next New Year (Jan 1, 00:00)</option>
+                    <option value="custom">Custom Date &amp; Time</option>
+                  </select>
+                </div>
+                <div id="customDateWrap" style="display:none">
+                  <label for="customDate" style="margin-top:0">Custom Target Date &amp; Time</label>
+                  <input id="customDate" type="datetime-local" step="1">
+                </div>
+              </div>
+
+              <div class="form-2col" style="margin-top:12px">
+                <div>
+                  <label for="doneHeading" style="margin-top:0">Finale Headline (at 00:00)</label>
+                  <input id="doneHeading" type="text" value="Happy New Year 2027!">
+                </div>
+                <div>
+                  <label for="doneSubtext" style="margin-top:0">Finale Message</label>
+                  <input id="doneSubtext" type="text" value="Wishing you a radiant year ahead filled with joy and prosperity.">
+                </div>
+              </div>
+
+              <label for="bubbles">Floating Wishes at 00:00 (one per line)</label>
+              <textarea id="bubbles">🥂 Here's to bright days ahead!
+🎆 Countdown complete — celebrate!
+✨ Best wishes to every guest!</textarea>
+            </section>
+
+            <!-- 4. Visual Effects & Animations -->
+            <section class="ed-section">
+              <h2 class="ed-section-title">Stage Effects</h2>
+              <div class="fx-grid">
+                <label class="fx-item"><input type="checkbox" id="fxLeaves"><span>🌴 Swaying Palm Silhouettes</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxVignette"><span>🌗 Soft Edge Vignette</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxFrame"><span>🖼 Gala Border Trim</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxFireworks" checked><span>🎆 Continuous Fireworks</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxFinale" checked><span>💥 Zero-Hour Burst Show</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxCannons" checked><span>🎉 Side Confetti Launches</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxBalloons" checked><span>🎈 Rising Party Icons</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxBubbles" checked><span>💬 Floating Wish Bubbles</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxStars" checked><span>🌠 Drifting Comets</span></label>
+                                <label class="fx-item"><input type="checkbox" id="fxSpotlights" checked><span>🔦 Sweeping Stage Lights</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxAntiBurnIn" checked><span>🛡 Anti-Burn-In Shift (OLED TV)</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxAutoDim"><span>🌙 Auto Night Dimming (22:00–06:00)</span></label>
+                <label class="fx-item"><input type="checkbox" id="fxShowQrOnTv"><span>📱 Show Wish QR Corner on TV</span></label>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT COLUMN: Sticky Live Display Preview + Test Finale -->
+          <aside class="preview-panel">
+            <div class="preview-head">
+              <h2 class="ed-section-title" style="margin:0">Live Display Preview</h2>
+              <button type="button" class="btn btn-slate btn-sm" id="btnRefreshPreview">↻ Refresh</button>
+            </div>
+            <div class="preview-frame">
+              <iframe id="previewFrame" src="/tv.html?preview=1&v=9" title="Live Display Preview"></iframe>
+            </div>
+            <div class="preview-controls">
+              <button type="button" class="btn btn-slate btn-sm" id="btnTest10s">⏱ Test 10s</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnTestFinale">🎆 Test Finale (0s)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnTestReset">↺ Reset</button>
+            </div>
+            <p class="preview-hint">Click <strong>Test 10s</strong> or <strong>Test Finale (0s)</strong> to preview the fireworks, confetti cannons, balloons, and greeting bubbles. Use <strong>Open Display</strong> for fullscreen on your lobby TV.</p>
+          </aside>
+        </div>
+      </main>
+      <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+    </div>
+  </div>
+
+  
+  <!-- QR Code Modal -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true">
+    <div class="qr-modal-box">
+      <div class="modal-head">
+        <strong id="qrModalTitle">Guest QR Code</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="qrModalClose">Close ✕</button>
+      </div>
+      <div class="qr-body">
+        <p class="qr-caption">Guests can scan this code to follow the live countdown on their phone.</p>
+        <div class="qr-card-frame">
+          <img id="qrModalImg" alt="QR Code">
+        </div>
+        <div class="qr-url-text" id="qrModalUrl"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:center">
+        <button type="button" class="btn btn-slate btn-sm" id="qrModalCopy">📋 Copy URL</button>
+        <a class="btn btn-primary btn-sm" id="qrModalDownload" download="countdown-qr.png" target="_blank" rel="noopener">⬇ Download QR</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script src="/themes.js?v=5"></script>
+  <script type="module">
+    import { auth, db, isAdminUser, requireLogin, requireRole, signOut, doc, getDoc, setDoc } from '/fb.js';
+
+    // Sidebar toggle
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') {
+      appShell.classList.add('sidebar-collapsed');
+    }
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+
+    const params = new URLSearchParams(location.search);
+    const existingId = params.get('id') || '';
+    const MAX_TOTAL = 900000;
+
+    const $ = id => document.getElementById(id);
+    const toastEl = $('toast');
+    let toastTimer;
+    const showToast = m => {
+      toastEl.textContent = m;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    };
+
+    let currentDocId = existingId;
+    let ownerId = '';
+    let selectedTheme = 'starlight_gold';
+    let logoData = '';
+    let bgData = '';
+
+    // Build 3x3 Template Gallery
+    const tplGrid = $('tplGrid');
+    const themes = window.STUDIO_THEMES;
+    Object.keys(themes).forEach(k => {
+      const t = themes[k];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'tpl-card' + (k === selectedTheme ? ' selected' : '');
+      card.dataset.theme = k;
+      card.innerHTML =
+        '<span class="tpl-check">✓</span>' +
+        '<div class="tpl-swatch" style="background:' + t.bg + '">' +
+          '<div class="tpl-swatch-year" style="color:' + t.accent + ';' + (t.headingFont ? 'font-family:' + t.headingFont + ';transform:rotate(-3deg);' : '') + '">2027</div>' +
+          '<div class="tpl-swatch-boxes">' +
+            '<span class="tpl-swatch-box" style="background:' + t.boxBg + ';border:1px solid ' + t.boxBorder + '"></span>'.repeat(4) +
+          '</div>' +
+        '</div>' +
+        '<div class="tpl-meta">' +
+          '<div class="tpl-name">' + t.emoji + ' ' + t.name + '</div>' +
+          '<div class="tpl-desc">' + t.desc + '</div>' +
+        '</div>';
+      card.onclick = () => {
+        selectedTheme = k;
+        document.querySelectorAll('.tpl-card').forEach(el => el.classList.toggle('selected', el.dataset.theme === k));
+        pushPreview();
+      };
+      tplGrid.append(card);
+    });
+
+    function getActiveSlug() {
+      if (existingId) return existingId;
+      return window.slugifyHotel($('hotelName').value);
+    }
+
+    function getDisplayUrl() {
+      return location.origin + '/countdown/?hotel=' + encodeURIComponent(getActiveSlug());
+    }
+
+    function refreshHeader() {
+      const nm = $('hotelName').value.trim() || 'New Countdown';
+      $('headerHotelTitle').textContent = nm;
+      const url = getDisplayUrl();
+      $('displayUrlPill').textContent = url;
+      $('btnOpenDisplay').href = url;
+    }
+
+    function updateMediaUI() {
+      const lp = $('logoPreviewArea');
+      if (logoData) lp.innerHTML = '<img src="' + logoData + '" alt="Logo">';
+      else lp.textContent = 'No logo uploaded';
+
+      const bp = $('bgPreviewArea');
+      if (bgData) { bp.style.backgroundImage = 'url("' + bgData + '")'; bp.textContent = ''; }
+      else { bp.style.backgroundImage = 'none'; bp.textContent = 'Using theme gradient'; }
+
+      const total = logoData.length + bgData.length;
+      const pct = Math.min(100, Math.round((total / MAX_TOTAL) * 100));
+      $('sizeText').textContent = Math.round(total / 1024) + ' KB / 900 KB';
+      $('sizeFill').style.width = pct + '%';
+      $('sizeFill').style.background = total > MAX_TOTAL ? 'var(--danger)' : (total > MAX_TOTAL * 0.8 ? '#f97316' : 'var(--amber)');
+    }
+
+    function collectData() {
+      const tm = $('targetMode').value;
+      return {
+        ownerId,
+        slug: getActiveSlug(),
+        title: $('hotelName').value.trim() || 'New Countdown',
+        status: $('displayStatus').value,
+        theme: selectedTheme,
+        logo: logoData,
+        background: bgData,
+        crestTitle: $('crestTitle').value.trim(),
+        showCrest: $('showCrest').checked,
+        subtitle: $('subtitle').value.trim(),
+        badgeText: $('badgeText').value.trim(),
+        timezone: $('timezone').value,
+        lang: $('langSel').value,
+        targetMode: tm,
+        target: (tm === 'custom' && $('customDate').value) ? new Date($('customDate').value).toISOString() : '',
+        doneHeading: $('doneHeading').value.trim(),
+        doneSubtext: $('doneSubtext').value.trim(),
+        bubbles: $('bubbles').value,
+        fx: {
+          leaves: $('fxLeaves').checked,
+          vignette: $('fxVignette').checked,
+          frame: $('fxFrame').checked,
+          fireworks: $('fxFireworks').checked,
+          finale: $('fxFinale').checked,
+          cannons: $('fxCannons').checked,
+          balloons: $('fxBalloons').checked,
+          bubbles: $('fxBubbles').checked,
+          stars: $('fxStars').checked,
+          spotlights: $('fxSpotlights').checked,
+          antiBurnIn: $('fxAntiBurnIn').checked,
+          autoDim: $('fxAutoDim').checked,
+          showQrOnTv: $('fxShowQrOnTv').checked
+        }
+      };
+    }
+
+    const previewFrame = $('previewFrame');
+    function pushPreview() {
+      refreshHeader();
+      if (previewFrame.contentWindow) {
+        previewFrame.contentWindow.postMessage({ type: 'preview_update', data: collectData() }, '*');
+      }
+    }
+
+    previewFrame.onload = () => pushPreview();
+    $('btnRefreshPreview').onclick = () => pushPreview();
+    $('btnTest10s').onclick = () => { pushPreview(); previewFrame.contentWindow?.postMessage({ type: 'test_10s' }, '*'); };
+    $('btnTestFinale').onclick = () => { pushPreview(); previewFrame.contentWindow?.postMessage({ type: 'test_finale' }, '*'); };
+    $('btnTestReset').onclick = () => { previewFrame.contentWindow?.postMessage({ type: 'test_reset' }, '*'); };
+
+    // Compression helper
+    function loadImg(file) {
+      return new Promise((res, rej) => {
+        const u = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => { URL.revokeObjectURL(u); res(im); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not read image')); };
+        im.src = u;
+      });
+    }
+    async function compress(file, isLogo) {
+      const img = await loadImg(file);
+      const tries = isLogo
+        ? [{ max: 480, q: 0.8, t: 'image/webp' }, { max: 320, q: 0.7, t: 'image/webp' }, { max: 240, q: 0.6, t: 'image/jpeg' }]
+        : [{ max: 1280, q: 0.7, t: 'image/webp' }, { max: 1024, q: 0.6, t: 'image/webp' }, { max: 720, q: 0.5, t: 'image/jpeg' }];
+      const lim = isLogo ? 220000 : 580000;
+      let out = '';
+      for (const o of tries) {
+        const sc = Math.min(1, o.max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * sc));
+        c.height = Math.max(1, Math.round(img.height * sc));
+        const cx = c.getContext('2d');
+        if (o.t === 'image/jpeg') { cx.fillStyle = '#0a0e1d'; cx.fillRect(0, 0, c.width, c.height); }
+        cx.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL(o.t, o.q);
+        if (out.length <= lim) return out;
+      }
+      return out;
+    }
+
+    $('btnUploadLogo').onclick = () => $('logoFile').click();
+    $('btnRemoveLogo').onclick = () => { logoData = ''; $('logoFile').value = ''; updateMediaUI(); pushPreview(); };
+    $('logoFile').onchange = async () => {
+      const f = $('logoFile').files[0]; if (!f) return;
+      logoData = await compress(f, true);
+      updateMediaUI(); pushPreview(); showToast('Logo compressed & applied');
+    };
+
+    $('btnUploadBg').onclick = () => $('bgFile').click();
+    $('btnRemoveBg').onclick = () => { bgData = ''; $('bgFile').value = ''; updateMediaUI(); pushPreview(); };
+    $('bgFile').onchange = async () => {
+      const f = $('bgFile').files[0]; if (!f) return;
+      bgData = await compress(f, false);
+      updateMediaUI(); pushPreview(); showToast('Background compressed & applied');
+    };
+
+    // Wire live preview updates
+    ['hotelName','displayStatus','crestTitle','showCrest','subtitle','badgeText','timezone','langSel','targetMode','customDate','doneHeading','doneSubtext','bubbles',
+     'fxLeaves','fxVignette','fxFrame','fxFireworks','fxFinale','fxCannons','fxBalloons','fxBubbles','fxStars','fxSpotlights','fxAntiBurnIn','fxAutoDim','fxShowQrOnTv']
+     .forEach(id => {
+       const el = $(id);
+       el.addEventListener('input', () => {
+         $('customDateWrap').style.display = $('targetMode').value === 'custom' ? 'block' : 'none';
+         pushPreview();
+       });
+       el.addEventListener('change', () => {
+         $('customDateWrap').style.display = $('targetMode').value === 'custom' ? 'block' : 'none';
+         pushPreview();
+       });
+     });
+
+    
+    // QR Code Modal handler
+    const qrModal = $('qrModal');
+    $('btnShowQr').onclick = () => {
+      const url = getDisplayUrl() + '&guest=1';
+      const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=14&data=' + encodeURIComponent(url);
+      $('qrModalTitle').textContent = ($('hotelName').value.trim() || 'Guest QR Code') + ' — QR';
+      $('qrModalImg').src = qrSrc;
+      $('qrModalUrl').textContent = url;
+      $('qrModalDownload').href = qrSrc;
+      $('qrModalCopy').onclick = async () => { await navigator.clipboard.writeText(url); showToast('Display URL copied!'); };
+      qrModal.classList.add('open');
+    };
+    $('qrModalClose').onclick = () => qrModal.classList.remove('open');
+    qrModal.onclick = e => { if (e.target === qrModal) qrModal.classList.remove('open'); };
+
+    
+    $('btnShowWishQr').onclick = () => {
+      const url = location.origin + '/wish/?hotel=' + encodeURIComponent(getActiveSlug());
+      const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=14&data=' + encodeURIComponent(url);
+      $('qrModalTitle').textContent = ($('hotelName').value.trim() || 'Countdown') + ' — Guest Wish QR';
+      $('qrModalImg').src = qrSrc;
+      $('qrModalUrl').textContent = url;
+      $('qrModalDownload').href = qrSrc;
+      $('qrModalCopy').onclick = async () => { await navigator.clipboard.writeText(url); showToast('Wish link copied!'); };
+      qrModal.classList.add('open');
+    };
+
+    $('btnCopyUrl').onclick = async () => {
+      await navigator.clipboard.writeText(getDisplayUrl());
+      showToast('Display URL copied!');
+    };
+
+    $('btnSignOut').onclick = async () => {
+      await signOut(auth);
+      location.replace('/');
+    };
+
+    // Save to Firestore (using hotel slug as document ID for new countdowns!)
+    $('btnSave').onclick = async () => {
+      const data = collectData();
+      if (!$('hotelName').value.trim()) { showToast('Please enter a Hotel / Event Name'); $('hotelName').focus(); return; }
+      if (data.logo.length + data.background.length > MAX_TOTAL) {
+        showToast('Images exceed ~900 KB limit. Remove or use a smaller image.');
+        return;
+      }
+      const btn = $('btnSave');
+      btn.disabled = true;
+      $('saveMsg').textContent = 'Saving...';
+      try {
+        let targetId = currentDocId || data.slug;
+        // If creating new and slug already taken by someone else, append short suffix
+        if (!existingId) {
+          const check = await getDoc(doc(db, 'countdowns', targetId));
+          if (check.exists() && check.data().ownerId !== ownerId) {
+            targetId = data.slug + '-' + Math.random().toString(36).slice(2, 6);
+          }
+        }
+        data.slug = targetId;
+        await setDoc(doc(db, 'countdowns', targetId), data);
+        currentDocId = targetId;
+        $('saveMsg').style.color = 'var(--emerald)'; $('saveMsg').textContent = '✓ Saved!';
+        showToast('Changes saved!');
+        if (!existingId) {
+          history.replaceState(null, '', '/editor.html?id=' + encodeURIComponent(targetId));
+        }
+        refreshHeader();
+        setTimeout(() => $('saveMsg').textContent = '', 2600);
+      } catch (err) {
+        $('saveMsg').textContent = '';
+        $('saveMsg').style.color = 'var(--danger)'; $('saveMsg').textContent = 'Save failed: ' + err.message; showToast('Save failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // Auth & load existing
+    const user = await requireRole(['admin', 'it']);
+    $('userEmail').textContent = user.email;
+    if (isAdminUser(user)) document.getElementById('navUsers').style.display = 'flex';
+    ownerId = user.uid;
+
+    if (existingId) {
+      const snap = await getDoc(doc(db, 'countdowns', existingId));
+      if (snap.exists()) {
+        const d = snap.data();
+        ownerId = d.ownerId || user.uid;
+        $('hotelName').value = d.title || '';
+        $('displayStatus').value = d.status || 'active';
+        selectedTheme = d.theme || 'starlight_gold';
+        document.querySelectorAll('.tpl-card').forEach(el => el.classList.toggle('selected', el.dataset.theme === selectedTheme));
+        logoData = d.logo || '';
+        bgData = d.background || '';
+        $('crestTitle').value = d.crestTitle || '';
+        $('showCrest').checked = !!d.showCrest;
+        $('subtitle').value = d.subtitle || "Celebration Countdown";
+        $('badgeText').value = d.badgeText || '';
+        $('timezone').value = d.timezone || 'Asia/Makassar';
+        $('langSel').value = d.lang || 'EN';
+        $('targetMode').value = d.targetMode || (d.target ? 'custom' : 'auto_ny');
+        $('customDateWrap').style.display = $('targetMode').value === 'custom' ? 'block' : 'none';
+        if (d.target) {
+          const dt = new Date(d.target);
+          $('customDate').value = new Date(dt - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+        }
+        $('doneHeading').value = d.doneHeading || 'Happy New Year 2027!';
+        $('doneSubtext').value = d.doneSubtext || '';
+        if (d.bubbles != null) $('bubbles').value = d.bubbles;
+        if (d.fx) {
+          $('fxLeaves').checked = !!d.fx.leaves;
+          $('fxVignette').checked = !!d.fx.vignette;
+          $('fxFrame').checked = !!d.fx.frame;
+          $('fxFireworks').checked = d.fx.fireworks !== false;
+          $('fxFinale').checked = d.fx.finale !== false;
+          $('fxCannons').checked = d.fx.cannons !== false;
+          $('fxBalloons').checked = d.fx.balloons !== false;
+          $('fxBubbles').checked = d.fx.bubbles !== false;
+          $('fxStars').checked = d.fx.stars !== false;
+          $('fxSpotlights').checked = d.fx.spotlights !== false;
+          $('fxAntiBurnIn').checked = d.fx.antiBurnIn !== false;
+          $('fxAutoDim').checked = !!d.fx.autoDim;
+          $('fxShowQrOnTv').checked = !!d.fx.showQrOnTv;
+        }
+      }
+    }
+
+    updateMediaUI();
+    refreshHeader();
+    pushPreview();
+  </script>
+</body>
+</html>

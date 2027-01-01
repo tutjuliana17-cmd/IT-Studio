@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Daily Checklist</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    body { padding: 18px 14px 48px; }
+    .cl-wrap { max-width: 560px; margin: 0 auto; }
+    .cl-head {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 20px 18px; margin-bottom: 14px;
+    }
+    .cl-head h1 { font-size: 1.5rem; color: var(--amber); margin: 4px 0; }
+    .cl-meta { font-size: 0.84rem; color: var(--muted); }
+    .pin-input {
+      text-align: center;
+      font-size: 1.7rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.45em;
+      padding: 12px !important;
+    }
+    .cl-item {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    }
+    .cl-item-title { font-size: 0.96rem; font-weight: 700; margin-bottom: 10px; }
+    .cl-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .st-btn {
+      padding: 11px 6px; border-radius: 10px; border: 1px solid var(--line);
+      background: #0d1120; color: var(--muted); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .st-btn.active-ok { background: rgba(16,185,129,0.22); border-color: #34d399; color: #34d399; }
+    .st-btn.active-issue { background: rgba(239,68,68,0.22); border-color: #f87171; color: #f87171; }
+    .st-btn.active-na { background: rgba(148,163,184,0.2); border-color: #94a3b8; color: #e2e8f0; }
+    .issue-note { display: none; margin-top: 10px; }
+    .done-card {
+      display: none; text-align: center; background: var(--card);
+      border: 1px solid var(--emerald-line); border-radius: 16px; padding: 36px 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cl-wrap">
+    <div id="loadingBox" class="cl-head" style="text-align:center;color:var(--muted)">Memuat ruangan checklist...</div>
+
+    <!-- STEP 1: Simple Name + 4-digit PIN -->
+    <div id="pinBox" class="cl-head" style="display:none">
+      <span class="role-pill">IT Daily Checklist</span>
+      <h1 id="pinRoomTitle">Ruangan</h1>
+      <div class="cl-meta" id="pinRoomMeta">Pilih nama kamu &amp; masukkan PIN 4 angka.</div>
+
+      <form id="pinForm" style="margin-top:14px">
+        <label for="staffSelect" style="margin-top:0">Nama Karyawan</label>
+        <select id="staffSelect" required></select>
+
+        <label for="pinInput">PIN (4 Angka)</label>
+        <input id="pinInput" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+
+        <p class="msg-error" id="pinErr"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;margin-top:8px;font-size:1rem">Lanjut ke Checklist →</button>
+      </form>
+    </div>
+
+    <!-- STEP 2: Checklist Items -->
+    <div id="formBox" style="display:none">
+      <div class="cl-head">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="role-pill">IT Checklist</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSwitchStaff">Ganti Nama</button>
+        </div>
+        <h1 id="roomTitle">Ruangan</h1>
+        <div class="cl-meta" id="roomMeta"></div>
+      </div>
+
+      <form id="clForm">
+        <div id="itemsContainer"></div>
+        <div class="cl-item">
+          <label for="overallNote" style="margin-top:0">Catatan Tambahan (opsional)</label>
+          <textarea id="overallNote" placeholder="Contoh: AC server room terasa agak hangat..." style="min-height:70px"></textarea>
+        </div>
+        <p class="msg-error" id="err"></p>
+        <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%;padding:14px;margin-top:6px;font-size:1rem">💾 Kirim Checklist</button>
+      </form>
+    </div>
+
+    <!-- STEP 3: Done -->
+    <div id="doneBox" class="done-card">
+      <div style="font-size:3rem;margin-bottom:8px">✅</div>
+      <h2 style="margin:0 0 6px;color:var(--emerald)">Checklist Terkirim!</h2>
+      <p style="color:var(--muted);font-size:0.9rem;margin:0 0 18px" id="doneSummary"></p>
+      <button type="button" class="btn btn-slate btn-sm" onclick="location.reload()">Isi Lagi</button>
+    </div>
+
+    <footer class="site-footer" style="margin-top:24px;border-top:0">@2026 - IT Aloft Kebonjer</footer>
+  </div>
+
+  <script src="/config.js"></script>
+  <script>
+    (function () {
+      var roomId = new URLSearchParams(location.search).get('room') || '';
+      var cfg = window.FIREBASE_CONFIG;
+      var $ = function (id) { return document.getElementById(id); };
+      var LAST_STAFF_KEY = 'itstudio_last_staff_id';
+
+      function fromFsVal(v) {
+        if (!v) return undefined;
+        if ('stringValue' in v) return v.stringValue;
+        if ('booleanValue' in v) return v.booleanValue;
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('arrayValue' in v && v.arrayValue.values) {
+          return v.arrayValue.values.map(fromFsVal);
+        }
+        return undefined;
+      }
+
+      function sha256Hex(str) {
+        var enc = new TextEncoder().encode(str);
+        return crypto.subtle.digest('SHA-256', enc).then(function (buf) {
+          return Array.from(new Uint8Array(buf)).map(function (b) { return ('00' + b.toString(16)).slice(-2); }).join('');
+        });
+      }
+
+      if (!roomId) {
+        $('loadingBox').innerHTML = '<strong style="color:var(--danger)">Link QR tidak valid</strong><br><span style="font-size:0.85rem">Parameter ?room= tidak ditemukan.</span>';
+        return;
+      }
+
+      var roomData = null;
+      var staffList = [];
+      var activeStaff = null;
+      var results = [];
+
+      function loadRoomAndStaff() {
+        var rUrl = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/checklist_rooms/' + encodeURIComponent(roomId) + '?key=' + cfg.apiKey;
+        var sUrl = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/checklist_staff?pageSize=100&key=' + cfg.apiKey;
+
+        var rx = new XMLHttpRequest();
+        rx.open('GET', rUrl);
+        rx.onload = function () {
+          if (rx.status !== 200) {
+            $('loadingBox').innerHTML = '<strong style="color:var(--danger)">Ruangan tidak ditemukan</strong>';
+            return;
+          }
+          var f = (JSON.parse(rx.responseText).fields) || {};
+          roomData = {
+            name: fromFsVal(f.name) || roomId,
+            deadline: fromFsVal(f.deadline) || '23:59',
+            items: fromFsVal(f.items) || []
+          };
+
+          var sx = new XMLHttpRequest();
+          sx.open('GET', sUrl);
+          sx.onload = function () {
+            if (sx.status === 200) {
+              var docs = (JSON.parse(sx.responseText).documents) || [];
+              staffList = docs.map(function (d) {
+                var parts = d.name.split('/');
+                var sf = d.fields || {};
+                return {
+                  id: parts[parts.length - 1],
+                  name: fromFsVal(sf.name) || '',
+                  pinHash: fromFsVal(sf.pinHash) || '',
+                  active: fromFsVal(sf.active) !== false
+                };
+              }).filter(function (s) { return s.active && s.name; });
+              staffList.sort(function (a, b) { return a.name.localeCompare(b.name); });
+            }
+            showPinScreen();
+          };
+          sx.send();
+        };
+        rx.send();
+      }
+
+      function showPinScreen() {
+        $('loadingBox').style.display = 'none';
+        $('formBox').style.display = 'none';
+        $('pinBox').style.display = 'block';
+        $('pinRoomTitle').textContent = roomData.name;
+        $('pinRoomMeta').textContent = 'Batas jam: ' + roomData.deadline + ' • Pilih nama & masukkan PIN 4 angka';
+
+        var sel = $('staffSelect');
+        sel.innerHTML = '';
+        if (!staffList.length) {
+          var o = document.createElement('option');
+          o.value = ''; o.textContent = 'Belum ada staf — tambah di menu IT Checklist → Staf & PIN';
+          sel.appendChild(o);
+          return;
+        }
+        var lastId = '';
+        try { lastId = localStorage.getItem(LAST_STAFF_KEY) || ''; } catch (e) {}
+        staffList.forEach(function (st) {
+          var o = document.createElement('option');
+          o.value = st.id;
+          o.textContent = st.name;
+          if (st.id === lastId) o.selected = true;
+          sel.appendChild(o);
+        });
+        $('pinInput').value = '';
+        $('pinErr').textContent = '';
+      }
+
+      function showChecklistForm() {
+        $('pinBox').style.display = 'none';
+        $('formBox').style.display = 'block';
+        $('roomTitle').textContent = roomData.name;
+        $('roomMeta').textContent = 'Petugas: ' + activeStaff.name + ' • Batas jam: ' + roomData.deadline;
+
+        results = roomData.items.map(function (t) { return { label: t, status: 'OK', note: '' }; });
+        var container = $('itemsContainer');
+        container.innerHTML = '';
+
+        roomData.items.forEach(function (label, idx) {
+          var card = document.createElement('div');
+          card.className = 'cl-item';
+          var title = document.createElement('div');
+          title.className = 'cl-item-title';
+          title.textContent = (idx + 1) + '. ' + label;
+
+          var btns = document.createElement('div');
+          btns.className = 'cl-btns';
+          var bOk = document.createElement('button'); bOk.type = 'button'; bOk.className = 'st-btn active-ok'; bOk.textContent = '✓ OK';
+          var bIssue = document.createElement('button'); bIssue.type = 'button'; bIssue.className = 'st-btn'; bIssue.textContent = '⚠ Issue';
+          var bNa = document.createElement('button'); bNa.type = 'button'; bNa.className = 'st-btn'; bNa.textContent = 'N/A';
+
+          var noteInput = document.createElement('input');
+          noteInput.type = 'text'; noteInput.className = 'issue-note';
+          noteInput.placeholder = 'Jelaskan masalah yang ditemukan...';
+          noteInput.oninput = function () { results[idx].note = noteInput.value.trim(); };
+
+          function setSt(st) {
+            results[idx].status = st;
+            bOk.className = 'st-btn' + (st === 'OK' ? ' active-ok' : '');
+            bIssue.className = 'st-btn' + (st === 'Issue' ? ' active-issue' : '');
+            bNa.className = 'st-btn' + (st === 'N/A' ? ' active-na' : '');
+            noteInput.style.display = st === 'Issue' ? 'block' : 'none';
+          }
+          bOk.onclick = function () { setSt('OK'); };
+          bIssue.onclick = function () { setSt('Issue'); };
+          bNa.onclick = function () { setSt('N/A'); };
+
+          btns.appendChild(bOk); btns.appendChild(bIssue); btns.appendChild(bNa);
+          card.appendChild(title); card.appendChild(btns); card.appendChild(noteInput);
+          container.appendChild(card);
+        });
+      }
+
+      $('pinForm').onsubmit = function (e) {
+        e.preventDefault();
+        $('pinErr').textContent = '';
+        var sid = $('staffSelect').value;
+        var pin = $('pinInput').value.trim();
+        var found = staffList.filter(function (s) { return s.id === sid; })[0];
+        if (!found) { $('pinErr').textContent = 'Pilih nama karyawan dulu.'; return; }
+        if (!/^[0-9]{4}$/.test(pin)) { $('pinErr').textContent = 'PIN harus 4 angka.'; return; }
+
+        sha256Hex('itstudio:' + pin).then(function (hash) {
+          if (hash !== found.pinHash) {
+            $('pinErr').textContent = 'PIN salah. Coba lagi.';
+            $('pinInput').value = '';
+            return;
+          }
+          activeStaff = found;
+          try { localStorage.setItem(LAST_STAFF_KEY, found.id); } catch (e) {}
+          showChecklistForm();
+        });
+      };
+
+      $('btnSwitchStaff').onclick = function () { activeStaff = null; showPinScreen(); };
+
+      $('clForm').onsubmit = function (e) {
+        e.preventDefault();
+        $('err').textContent = '';
+        for (var i = 0; i < results.length; i++) {
+          if (results[i].status === 'Issue' && !results[i].note) {
+            $('err').textContent = 'Mohon isi catatan singkat untuk item #' + (i + 1) + '.';
+            return;
+          }
+        }
+        $('submitBtn').disabled = true;
+        $('submitBtn').textContent = 'Menyimpan...';
+
+        var now = new Date();
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+        var dateStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+        var monthStr = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+        var hhmm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+        var onTime = hhmm <= roomData.deadline;
+        var issueCount = results.filter(function (r) { return r.status === 'Issue'; }).length;
+        var okCount = results.filter(function (r) { return r.status === 'OK'; }).length;
+
+        var payload = {
+          fields: {
+            roomId: { stringValue: roomId },
+            roomName: { stringValue: roomData.name },
+            staffId: { stringValue: activeStaff.id },
+            staffName: { stringValue: activeStaff.name },
+            userEmail: { stringValue: activeStaff.name },
+            date: { stringValue: dateStr },
+            month: { stringValue: monthStr },
+            time: { stringValue: hhmm },
+            onTime: { booleanValue: onTime },
+            okCount: { integerValue: String(okCount) },
+            issueCount: { integerValue: String(issueCount) },
+            overallNote: { stringValue: $('overallNote').value.trim() },
+            createdAt: { stringValue: now.toISOString() },
+            items: {
+              arrayValue: {
+                values: results.map(function (r) {
+                  return {
+                    mapValue: {
+                      fields: {
+                        label: { stringValue: r.label },
+                        status: { stringValue: r.status },
+                        note: { stringValue: r.note || '' }
+                      }
+                    }
+                  };
+                })
+              }
+            }
+          }
+        };
+
+        var url = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/checklist_logs?key=' + cfg.apiKey;
+        var req = new XMLHttpRequest();
+        req.open('POST', url);
+        req.setRequestHeader('Content-Type', 'application/json');
+        req.onload = function () {
+          if (req.status >= 200 && req.status < 300) {
+            $('formBox').style.display = 'none';
+            $('doneSummary').textContent = activeStaff.name + ' • ' + roomData.name + ' • ' + okCount + ' OK, ' + issueCount + ' Issue • ' + (onTime ? 'Tepat waktu' : 'Terlambat') + ' (' + hhmm + ')';
+            $('doneBox').style.display = 'block';
+          } else {
+            $('err').textContent = 'Gagal menyimpan. Coba lagi.';
+            $('submitBtn').disabled = false;
+            $('submitBtn').textContent = '💾 Kirim Checklist';
+          }
+        };
+        req.send(JSON.stringify(payload));
+      };
+
+      loadRoomAndStaff();
+    })();
+  </script>
+</body>
+</html>

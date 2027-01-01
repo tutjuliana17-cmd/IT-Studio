@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Studio — Meeting Room Signage</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    .mr-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem; color: var(--amber);
+      background: rgba(244,195,83,0.08); border: 1px solid rgba(244,195,83,0.22);
+      padding: 6px 10px; border-radius: 8px; word-break: break-all;
+    }
+    .mr-modal-box {
+      width: min(680px, 100%); max-height: 90vh; background: #121627;
+      border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .mr-modal-body { padding: 18px 20px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
+        <button type="button" class="sidebar-toggle" id="sidebarClose"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/dashboard.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Countdown</span></a>
+        <a href="/signage-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg><span>Digital Signage</span></a>
+        <a href="/checklist-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>IT Checklist</span></a>
+        <a href="/meeting-admin.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Meeting Room</span></a>
+        <a href="/complaints-admin.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Guest Complaint</span></a>
+        <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">Meeting Room Signage</span>
+          <span class="role-pill">Banquet &amp; Sales</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddRoom">+ Add Meeting Room</button>
+      </header>
+
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Meeting &amp; Banquet Displays</h1>
+            <p>Update event name, host, schedule, and welcome message — the TV outside each meeting room updates automatically in ±30 seconds.</p>
+          </div>
+        </section>
+
+        <section class="studio-grid" id="roomsGrid">
+          <div style="color:var(--muted)">Loading meeting rooms...</div>
+        </section>
+      </main>
+      <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="mrModal" role="dialog" aria-modal="true">
+    <div class="mr-modal-box">
+      <div class="modal-head">
+        <strong id="mrModalTitle">Meeting Room</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="mrModalClose">Close ✕</button>
+      </div>
+      <div class="mr-modal-body">
+        <div class="form-2col">
+          <div>
+            <label style="margin-top:0">Meeting Room Name</label>
+            <input id="mrName" type="text" placeholder="e.g. Tactical 1">
+          </div>
+          <div>
+            <label style="margin-top:0">Display Status</label>
+            <select id="mrStatus">
+              <option value="active">Show Event</option>
+              <option value="standby">Standby (No Event)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Event / Group Name</label>
+        <input id="mrEvent" type="text" placeholder="e.g. Annual Leadership Summit 2027">
+
+        <div class="form-2col" style="margin-top:10px">
+          <div>
+            <label style="margin-top:0">Organizer / Host</label>
+            <input id="mrHost" type="text" placeholder="e.g. PT. Maju Jaya">
+          </div>
+          <div>
+            <label style="margin-top:0">Welcome Label</label>
+            <input id="mrWelcome" type="text" value="WELCOME">
+          </div>
+        </div>
+
+        <div class="form-2col" style="margin-top:10px">
+          <div>
+            <label style="margin-top:0">Event Date</label>
+            <input id="mrDate" type="text" placeholder="e.g. 12 Jan 2027">
+          </div>
+          <div>
+            <label style="margin-top:0">Time Window</label>
+            <input id="mrTime" type="text" placeholder="e.g. 08:30 – 17:00">
+          </div>
+        </div>
+
+        <div class="form-2col" style="margin-top:10px">
+          <div>
+            <label style="margin-top:0">Display Theme</label>
+            <select id="mrTheme">
+              <option value="royal_navy">Aloft Royal Navy (Lime)</option>
+              <option value="champagne_gold">Champagne Gold</option>
+              <option value="coastal_teal">Coastal Teal</option>
+              <option value="velvet_burgundy">Velvet Burgundy</option>
+            </select>
+          </div>
+          <div>
+            <label style="margin-top:0">Standby Title (when No Event)</label>
+            <input id="mrStandby" type="text" value="Aloft Jakarta Kebon Jeruk">
+          </div>
+        </div>
+
+        <label>Optional Note / Floor Direction</label>
+        <input id="mrNote" type="text" placeholder="e.g. Coffee break served at Pre-Function Area">
+
+        <label>Group / Event Logo (optional, auto-compressed)</label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <input id="mrLogoFile" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1">
+          <button type="button" class="btn btn-ghost btn-sm" id="mrRemoveLogo">Remove Logo</button>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
+          <button type="button" class="btn btn-primary" id="mrSaveBtn">💾 Save &amp; Update TV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import {
+      auth, db, isAdminUser, requireLogin, signOut,
+      collection, getDocs, doc, setDoc, deleteDoc
+    } from '/fb.js';
+
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') appShell.classList.add('sidebar-collapsed');
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+
+    const toastEl = document.getElementById('toast');
+    let tmr;
+    const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2500); };
+    const slugify = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || ('room-' + Math.random().toString(36).slice(2, 6));
+
+    let activeRoomId = '';
+    let logoData = '';
+    let currentUser = null;
+
+    function loadImg(file) {
+      return new Promise((res, rej) => {
+        const u = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => { URL.revokeObjectURL(u); res(im); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Invalid image')); };
+        im.src = u;
+      });
+    }
+    async function compressLogo(file) {
+      const img = await loadImg(file);
+      const sc = Math.min(1, 480 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * sc));
+      c.height = Math.max(1, Math.round(img.height * sc));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/webp', 0.8);
+    }
+
+    document.getElementById('mrLogoFile').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      logoData = await compressLogo(f);
+      showToast('Logo ready (' + Math.round(logoData.length / 1024) + ' KB)');
+    };
+    document.getElementById('mrRemoveLogo').onclick = () => {
+      logoData = ''; document.getElementById('mrLogoFile').value = '';
+      showToast('Logo removed');
+    };
+
+    function openModal(rm) {
+      activeRoomId = rm ? rm.id : '';
+      logoData = rm ? (rm.logo || '') : '';
+      document.getElementById('mrLogoFile').value = '';
+      document.getElementById('mrModalTitle').textContent = rm ? ('Edit: ' + rm.roomName) : 'Add Meeting Room';
+      document.getElementById('mrName').value = rm ? (rm.roomName || '') : '';
+      document.getElementById('mrStatus').value = rm ? (rm.status || 'active') : 'active';
+      document.getElementById('mrEvent').value = rm ? (rm.eventName || '') : '';
+      document.getElementById('mrHost').value = rm ? (rm.host || '') : '';
+      document.getElementById('mrWelcome').value = rm ? (rm.welcomeLabel || 'WELCOME') : 'WELCOME';
+      document.getElementById('mrDate').value = rm ? (rm.eventDate || '') : '';
+      document.getElementById('mrTime').value = rm ? (rm.timeRange || '') : '';
+      document.getElementById('mrTheme').value = rm ? (rm.theme || 'royal_navy') : 'royal_navy';
+      document.getElementById('mrStandby').value = rm ? (rm.standbyTitle || 'Aloft Jakarta Kebon Jeruk') : 'Aloft Jakarta Kebon Jeruk';
+      document.getElementById('mrNote').value = rm ? (rm.note || '') : '';
+      document.getElementById('mrModal').classList.add('open');
+    }
+
+    document.getElementById('btnAddRoom').onclick = () => openModal(null);
+    document.getElementById('mrModalClose').onclick = () => document.getElementById('mrModal').classList.remove('open');
+
+    document.getElementById('mrSaveBtn').onclick = async () => {
+      const roomName = document.getElementById('mrName').value.trim();
+      if (!roomName) { showToast('Please enter Meeting Room Name'); return; }
+      const id = activeRoomId || slugify(roomName);
+      await setDoc(doc(db, 'meeting_rooms', id), {
+        roomName,
+        status: document.getElementById('mrStatus').value,
+        eventName: document.getElementById('mrEvent').value.trim(),
+        host: document.getElementById('mrHost').value.trim(),
+        welcomeLabel: document.getElementById('mrWelcome').value.trim() || 'WELCOME',
+        eventDate: document.getElementById('mrDate').value.trim(),
+        timeRange: document.getElementById('mrTime').value.trim(),
+        theme: document.getElementById('mrTheme').value,
+        standbyTitle: document.getElementById('mrStandby').value.trim() || 'Aloft Jakarta Kebon Jeruk',
+        note: document.getElementById('mrNote').value.trim(),
+        logo: logoData,
+        updatedBy: currentUser.email,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      document.getElementById('mrModal').classList.remove('open');
+      showToast('Meeting room TV updated!');
+      loadRooms();
+    };
+
+    async function loadRooms() {
+      const grid = document.getElementById('roomsGrid');
+      const snap = await getDocs(collection(db, 'meeting_rooms'));
+      const arr = [];
+      snap.forEach(s => arr.push({ id: s.id, ...s.data() }));
+      arr.sort((a, b) => (a.roomName || a.id).localeCompare(b.roomName || b.id));
+      grid.innerHTML = '';
+
+      if (!arr.length) {
+        grid.innerHTML = '<div class="empty-state"><h2>No meeting rooms yet</h2><p>Click <strong>+ Add Meeting Room</strong> to create a display for Ballroom, Tactical, or any function room.</p></div>';
+        return;
+      }
+
+      arr.forEach(rm => {
+        const url = location.origin + '/meeting/?room=' + encodeURIComponent(rm.id);
+        const card = document.createElement('article');
+        card.className = 'studio-card';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+        const badge = document.createElement('div');
+        badge.className = 'card-title-badge';
+        badge.textContent = '📅 ' + (rm.roomName || rm.id);
+        const pill = document.createElement('span');
+        pill.className = 'status-pill ' + (rm.status === 'standby' || !rm.eventName ? 'status-ended' : 'status-active');
+        pill.textContent = rm.status === 'standby' || !rm.eventName ? 'Standby' : 'Live Event';
+        top.append(badge, pill);
+
+        const info = document.createElement('div');
+        info.className = 'card-info';
+        const evTitle = document.createElement('div');
+        evTitle.className = 'card-title';
+        evTitle.textContent = rm.eventName || '(No active event)';
+        const meta = document.createElement('div');
+        meta.className = 'card-meta';
+        meta.textContent = [rm.host, rm.eventDate, rm.timeRange].filter(Boolean).join(' • ') || 'Ready for Banquet / Sales input';
+        const urlBox = document.createElement('div');
+        urlBox.className = 'mr-url';
+        urlBox.textContent = url;
+        info.append(evTitle, meta, urlBox);
+
+        const acts = document.createElement('div');
+        acts.className = 'card-actions';
+        const r1 = document.createElement('div');
+        r1.className = 'action-row';
+
+        const bEdit = document.createElement('button');
+        bEdit.type = 'button'; bEdit.className = 'btn btn-primary btn-sm'; bEdit.textContent = '✏️ Edit Event';
+        bEdit.onclick = () => openModal(rm);
+
+        const bOpen = document.createElement('a');
+        bOpen.className = 'btn btn-slate btn-sm'; bOpen.href = url; bOpen.target = '_blank'; bOpen.textContent = '↗ Open TV';
+
+        const bCopy = document.createElement('button');
+        bCopy.type = 'button'; bCopy.className = 'btn btn-ghost btn-sm'; bCopy.textContent = '📋 Copy URL';
+        bCopy.onclick = async () => { await navigator.clipboard.writeText(url); showToast('Display URL copied!'); };
+
+        const bDel = document.createElement('button');
+        bDel.type = 'button'; bDel.className = 'btn btn-danger-icon btn-sm'; bDel.textContent = '🗑';
+        bDel.onclick = async () => {
+          if (!confirm('Delete meeting room "' + rm.roomName + '"?')) return;
+          await deleteDoc(doc(db, 'meeting_rooms', rm.id));
+          showToast('Meeting room deleted');
+          loadRooms();
+        };
+
+        r1.append(bEdit, bOpen, bCopy, bDel);
+        acts.append(r1);
+        card.append(top, info, acts);
+        grid.append(card);
+      });
+    }
+
+    document.getElementById('btnSignOut').onclick = async () => { await signOut(auth); location.replace('/'); };
+    currentUser = await requireLogin();
+    document.getElementById('userEmail').textContent = currentUser.email;
+    if (isAdminUser(currentUser)) document.getElementById('navUsers').style.display = 'flex';
+    loadRooms();
+  </script>
+</body>
+</html>

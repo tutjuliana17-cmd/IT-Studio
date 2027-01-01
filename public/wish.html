@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Send a Wish</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Montserrat:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: linear-gradient(160deg, #101545 0%, #0d1035 55%, #06081e 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(12, 16, 40, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .brand img {
+      max-height: 52px;
+      max-width: 180px;
+      object-fit: contain;
+      margin-bottom: 8px;
+      display: none;
+    }
+    .hotel-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+    h1 {
+      margin: 8px 0 4px;
+      font-size: 2rem;
+      line-height: 1.05;
+      color: #f4c353;
+    }
+    .sub {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #a9b2d0;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin: 16px 0 6px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 9, 26, 0.72);
+      color: #fff;
+      font: 500 0.96rem/1.4 'Plus Jakarta Sans', system-ui, sans-serif;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: #f4c353;
+      box-shadow: 0 0 0 3px rgba(244, 195, 83, 0.2);
+    }
+    textarea { min-height: 112px; resize: vertical; }
+    .counter {
+      text-align: right;
+      font-size: 0.76rem;
+      color: #94a0c4;
+      margin-top: 4px;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: #f4c353;
+      color: #141726;
+      font: 700 0.96rem/1 'Plus Jakarta Sans', system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .err {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin: 12px 0 0;
+      text-align: center;
+      min-height: 1.2em;
+    }
+    .done-box {
+      display: none;
+      text-align: center;
+      padding: 14px 0 6px;
+    }
+    .done-icon { font-size: 3rem; margin-bottom: 8px; }
+    .note {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: #8f98b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <img id="logo" alt="Logo">
+      <div class="hotel-name" id="hotelName">Countdown Celebration</div>
+      <h1 id="headline">Send a Wish</h1>
+      <p class="sub">Share your message for the final countdown screen.</p>
+    </div>
+
+    <form id="wishForm">
+      <label for="guestName">Your Name (optional)</label>
+      <input id="guestName" type="text" maxlength="40" placeholder="e.g. Juli">
+
+      <label for="wishText">Your Wish</label>
+      <textarea id="wishText" maxlength="120" required placeholder="e.g. Wishing everyone a bright and joyful 2027!"></textarea>
+      <div class="counter"><span id="charCount">0</span> / 120</div>
+
+      <button type="submit" class="btn" id="sendBtn">Send Wish</button>
+      <p class="err" id="err"></p>
+      <p class="note">Wishes are briefly reviewed by our team before appearing on the big screen.</p>
+    </form>
+
+    <div class="done-box" id="doneBox">
+      <div class="done-icon">✨</div>
+      <h2 style="margin:0 0 8px">Thank you!</h2>
+      <p class="sub">Your wish has been received and will appear on screen after approval.</p>
+      <button type="button" class="btn btn-ghost" id="sendAnother">Send Another Wish</button>
+    </div>
+  </main>
+  <footer style="margin-top:18px;font-size:0.74rem;color:rgba(255,255,255,0.45);text-align:center">@2026 - IT Aloft Kebonjer</footer>
+
+  <script src="/config.js"></script>
+  <script src="/themes.js?v=5"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var hotelId = params.get('hotel') || params.get('id') || '';
+      var cfg = window.FIREBASE_CONFIG;
+      var $ = function (id) { return document.getElementById(id); };
+
+      if (!hotelId) {
+        $('err').textContent = 'Invalid wish link (missing hotel parameter).';
+        $('sendBtn').disabled = true;
+        return;
+      }
+
+      // Load hotel branding & theme
+      var x = new XMLHttpRequest();
+      x.open('GET', 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/countdowns/' + encodeURIComponent(hotelId) + '?key=' + cfg.apiKey);
+      x.onload = function () {
+        if (x.status !== 200) return;
+        var f = (JSON.parse(x.responseText).fields) || {};
+        var title = f.title && f.title.stringValue ? f.title.stringValue : '';
+        var logo = f.logo && f.logo.stringValue ? f.logo.stringValue : '';
+        var themeId = f.theme && f.theme.stringValue ? f.theme.stringValue : 'starlight_gold';
+        var th = (window.STUDIO_THEMES && window.STUDIO_THEMES[themeId]) || window.STUDIO_THEMES.starlight_gold;
+        document.body.style.background = th.bg;
+        $('headline').style.color = th.accent;
+        $('sendBtn').style.background = th.accent;
+        if (th.headingFont) {
+          $('headline').style.fontFamily = th.headingFont;
+        }
+        if (title) $('hotelName').textContent = title;
+        if (logo) {
+          $('logo').src = logo;
+          $('logo').style.display = 'inline-block';
+        }
+      };
+      x.send();
+
+      $('wishText').oninput = function () {
+        $('charCount').textContent = String(this.value.length);
+      };
+
+      $('wishForm').onsubmit = function (e) {
+        e.preventDefault();
+        var text = $('wishText').value.trim();
+        var name = $('guestName').value.trim() || 'Guest';
+        if (!text) return;
+        $('err').textContent = '';
+        $('sendBtn').disabled = true;
+        $('sendBtn').textContent = 'Sending...';
+
+        var url = 'https://firestore.googleapis.com/v1/projects/' + cfg.projectId + '/databases/(default)/documents/countdowns/' + encodeURIComponent(hotelId) + '/wishes?key=' + cfg.apiKey;
+        var body = {
+          fields: {
+            text: { stringValue: text.slice(0, 140) },
+            name: { stringValue: name.slice(0, 40) },
+            approved: { booleanValue: false },
+            createdAt: { stringValue: new Date().toISOString() }
+          }
+        };
+
+        var req = new XMLHttpRequest();
+        req.open('POST', url);
+        req.setRequestHeader('Content-Type', 'application/json');
+        req.onload = function () {
+          if (req.status >= 200 && req.status < 300) {
+            $('wishForm').style.display = 'none';
+            $('doneBox').style.display = 'block';
+          } else {
+            $('err').textContent = 'Could not send wish. Please try again.';
+            $('sendBtn').disabled = false;
+            $('sendBtn').textContent = 'Send Wish';
+          }
+        };
+        req.onerror = function () {
+          $('err').textContent = 'Network error. Please try again.';
+          $('sendBtn').disabled = false;
+          $('sendBtn').textContent = 'Send Wish';
+        };
+        req.send(JSON.stringify(body));
+      };
+
+      $('sendAnother').onclick = function () {
+        $('wishText').value = '';
+        $('charCount').textContent = '0';
+        $('sendBtn').disabled = false;
+        $('sendBtn').textContent = 'Send Wish';
+        $('doneBox').style.display = 'none';
+        $('wishForm').style.display = 'block';
+      };
+    })();
+  </script>
+</body>
+</html>
