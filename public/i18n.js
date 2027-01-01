@@ -2,11 +2,11 @@
   const STORAGE_KEY = 'itstudio_lang';
   const ID_TO_EN = {
   "IT Studio — Masuk": "IT Studio — Sign In",
-  "Masuk": "In",
+  "Masuk": "Sign In",
   "Daftar akun baru": "Create new account",
   "Lupa password?": "Forgot password?",
   "← Kembali ke Login": "← Back to Sign In",
-  "Masuk untuk mengelola countdown kamu": "Sign in to manage your IT Studio workspace",
+  "Masuk untuk mendapatkan pengalaman terbaik": "Sign in to get the best experience",
   "Daftar untuk akses IT Studio (menunggu persetujuan admin)": "Register for IT Studio access (requires admin approval)",
   "Minimal 6 karakter": "Minimum 6 characters",
   "nama@email.com": "name@email.com",
@@ -161,7 +161,8 @@
   "📋 Daftar Komplain": "📋 Complaint List",
   "🔥 Hotspot Akhir Bulan": "🔥 Monthly Hotspots",
   "Ganti Nama": "Rename",
-  "Print": "Print"
+  "Print": "Print",
+  "Sesi berakhir. Silakan login kembali.": "Session expired. Please sign in again.",
 };
   const EN_TO_ID = {};
   Object.entries(ID_TO_EN).forEach(([id, en]) => {

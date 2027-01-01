@@ -89,7 +89,7 @@
         <span class="brand-dot"></span>
         <h1>IT Studio</h1>
       </div>
-      <p class="simple-sub" id="subText">Masuk untuk mengelola countdown kamu</p>
+      <p class="simple-sub" id="subText">Masuk untuk mendapatkan pengalaman terbaik</p>
 
       <form id="authForm">
         <label for="email">Email</label>
@@ -150,7 +150,7 @@
     } else if (urlStatus === 'inactive') {
       errorEl.textContent = 'Akun kamu sedang dinonaktifkan oleh admin.';
     } else if (urlStatus === 'timeout') {
-      errorEl.textContent = 'Sesi berakhir otomatis karena tidak ada aktivitas selama 5 menit. Silakan login kembali.';
+      errorEl.textContent = 'Sesi berakhir. Silakan login kembali.';
     }
 
     onAuthStateChanged(auth, async u => {
@@ -171,7 +171,7 @@
       infoEl.textContent = '';
       submitBtn.disabled = false;
       if (mode === 'login') {
-        subText.textContent = 'Masuk untuk mengelola countdown kamu';
+        subText.textContent = 'Masuk untuk mendapatkan pengalaman terbaik';
         pwGroup.style.display = 'block';
         pwInput.required = true;
         pwInput.autocomplete = 'current-password';
