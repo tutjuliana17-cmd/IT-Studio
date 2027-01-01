@@ -2,11 +2,11 @@
   const STORAGE_KEY = 'itstudio_lang';
   const ID_TO_EN = {
   "IT Studio — Masuk": "IT Studio — Sign In",
-  "Masuk": "Login",
+  "Masuk": "In",
   "Daftar akun baru": "Create new account",
   "Lupa password?": "Forgot password?",
   "← Kembali ke Login": "← Back to Sign In",
-  "Masuk untuk mendapatkan pengalaman terbaik kamu": "Sign in to get the best experience",
+  "Masuk untuk mengelola countdown kamu": "Sign in to manage your IT Studio workspace",
   "Daftar untuk akses IT Studio (menunggu persetujuan admin)": "Register for IT Studio access (requires admin approval)",
   "Minimal 6 karakter": "Minimum 6 characters",
   "nama@email.com": "name@email.com",
@@ -324,7 +324,13 @@
     applyTranslations(currentLang);
   }
 
+  function isLoginPage() {
+    const p = location.pathname;
+    return p === '/' || p === '/index.html';
+  }
+
   function mountToggle() {
+    if (!isLoginPage()) return;
     if (document.getElementById('itStudioLangToggle')) return;
     const wrap = document.createElement('div');
     wrap.id = 'itStudioLangToggle';
@@ -343,9 +349,9 @@
     });
 
     wrap.style.position = 'fixed';
+    wrap.style.top = '14px';
     wrap.style.right = '16px';
-    wrap.style.bottom = '46px';
-    wrap.style.boxShadow = '0 8px 24px rgba(0,0,0,0.45)';
+    wrap.style.boxShadow = '0 6px 20px rgba(0,0,0,0.35)';
     wrap.style.backdropFilter = 'blur(8px)';
     document.body.appendChild(wrap);
   }
