@@ -6,7 +6,7 @@
   "Daftar akun baru": "Create new account",
   "Lupa password?": "Forgot password?",
   "← Kembali ke Login": "← Back to Sign In",
-  "Masuk untuk mengelola countdown kamu": "Sign in to getting more experience",
+  "Masuk untuk mendapatkan pengalaman terbaik kamu": "Sign in to get the best experience",
   "Daftar untuk akses IT Studio (menunggu persetujuan admin)": "Register for IT Studio access (requires admin approval)",
   "Minimal 6 karakter": "Minimum 6 characters",
   "nama@email.com": "name@email.com",
@@ -342,18 +342,12 @@
       wrap.appendChild(b);
     });
 
-    const topbar = document.querySelector('.app-topbar');
-    if (topbar) {
-      wrap.style.marginLeft = 'auto';
-      wrap.style.flexShrink = '0';
-      topbar.appendChild(wrap);
-    } else {
-      wrap.style.position = 'fixed';
-      wrap.style.top = '12px';
-      wrap.style.right = '12px';
-      wrap.style.boxShadow = '0 6px 20px rgba(0,0,0,0.35)';
-      document.body.appendChild(wrap);
-    }
+    wrap.style.position = 'fixed';
+    wrap.style.right = '16px';
+    wrap.style.bottom = '46px';
+    wrap.style.boxShadow = '0 8px 24px rgba(0,0,0,0.45)';
+    wrap.style.backdropFilter = 'blur(8px)';
+    document.body.appendChild(wrap);
   }
 
   function init() {
