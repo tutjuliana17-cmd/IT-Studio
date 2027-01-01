@@ -162,7 +162,7 @@
   "🔥 Hotspot Akhir Bulan": "🔥 Monthly Hotspots",
   "Ganti Nama": "Rename",
   "Print": "Print",
-  "Sesi berakhir. Silakan login kembali.": "Session expired. Please sign in again.",
+  "Sesi berakhir. Silahkan login kembali.": "Session expired. Please sign in again.",
 };
   const EN_TO_ID = {};
   Object.entries(ID_TO_EN).forEach(([id, en]) => {
