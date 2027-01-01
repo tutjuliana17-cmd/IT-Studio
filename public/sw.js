@@ -1,6 +1,7 @@
-const CACHE_NAME = 'it-studio-v31';
+const CACHE_NAME = 'it-studio-v32';
 const SHELL_ASSETS = [
   '/manifest.json',
+  '/i18n.js',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png'
