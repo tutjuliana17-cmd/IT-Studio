@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Server Room Log — IT Studio</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="IT Studio">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at top,#111d38 0%,#070b14 58%); color:#f1f5f9; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; display:flex; flex-direction:column; }
+    .sr-wrap { width:100%; max-width:520px; margin:0 auto; padding:22px 16px 40px; flex:1; }
+    .sr-head { text-align:center; margin-bottom:18px; }
+    .sr-badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:5px 12px; border-radius:999px; background:rgba(56,189,248,0.14); color:#38bdf8; border:1px solid rgba(56,189,248,0.32); margin-bottom:10px; }
+    .sr-title { font-size:24px; font-weight:800; margin:0 0 4px; color:#f8fafc; }
+    .sr-sub { font-size:13px; color:#94a3b8; margin:0; }
+    .sr-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:18px 0; background:rgba(15,23,42,0.75); padding:5px; border-radius:14px; border:1px solid rgba(148,163,184,0.18); }
+    .sr-tab { border:0; background:transparent; color:#94a3b8; font-weight:700; font-size:14px; padding:11px 10px; border-radius:10px; cursor:pointer; transition:.15s; }
+    .sr-tab.active { background:#0284c7; color:#fff; box-shadow:0 4px 14px rgba(2,132,199,0.35); }
+    .sr-card { background:rgba(15,23,42,0.88); border:1px solid rgba(148,163,184,0.18); border-radius:18px; padding:20px; box-shadow:0 16px 40px rgba(0,0,0,0.35); }
+    .sr-field { margin-bottom:14px; }
+    .sr-field label { display:block; font-size:12.5px; font-weight:700; color:#cbd5e1; margin-bottom:6px; }
+    .sr-field input, .sr-field select, .sr-field textarea {
+      width:100%; box-sizing:border-box; padding:12px 13px; border-radius:12px;
+      border:1px solid rgba(148,163,184,0.25); background:#0b1220; color:#f8fafc; font-size:15px;
+    }
+    .sr-field textarea { min-height:74px; resize:vertical; }
+    .sr-row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .sr-btn { width:100%; border:0; border-radius:12px; padding:13px 16px; font-size:15px; font-weight:800; color:#fff; background:linear-gradient(135deg,#0284c7,#2563eb); cursor:pointer; margin-top:4px; }
+    .sr-btn:disabled { opacity:.6; cursor:not-allowed; }
+    .sr-live { padding:10px 12px; border-radius:11px; font-size:13px; font-weight:700; margin-bottom:14px; display:none; }
+    .sr-live.ok { display:block; background:rgba(16,185,129,0.14); color:#34d399; border:1px solid rgba(16,185,129,0.35); }
+    .sr-live.warn { display:block; background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.38); }
+    .sr-done { text-align:center; padding:14px 4px; }
+    .sr-done .icon { font-size:44px; margin-bottom:8px; }
+    .sr-done h2 { margin:0 0 6px; font-size:20px; }
+    .sr-done p { margin:0 0 18px; color:#94a3b8; font-size:14px; }
+    .sr-err { color:#f87171; font-size:13px; margin-bottom:10px; min-height:18px; }
+    .sr-target { font-size:12px; color:#94a3b8; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <main class="sr-wrap">
+    <div class="sr-head">
+      <div class="sr-badge">🖥️ IT Studio • Server Room</div>
+      <h1 class="sr-title" id="roomTitle">Server Room Utama</h1>
+      <p class="sr-sub" id="roomSub">Scan QR untuk Buku Tamu &amp; Cek Suhu</p>
+      <div class="sr-target" id="roomRange">Batas aman: 16–24°C • Kelembapan maks 65%</div>
+    </div>
+
+    <div class="sr-tabs">
+      <button type="button" class="sr-tab active" data-tab="visit">Buku Tamu</button>
+      <button type="button" class="sr-tab" data-tab="temp">Cek Suhu &amp; AC</button>
+    </div>
+
+    <section class="sr-card" id="panelVisit">
+      <form id="visitForm">
+        <div class="sr-field">
+          <label for="vName">Nama Lengkap *</label>
+          <input id="vName" type="text" maxlength="60" placeholder="e.g. Budi Santoso" required>
+        </div>
+        <div class="sr-row2">
+          <div class="sr-field">
+            <label for="vCompany">Instansi / Dept</label>
+            <input id="vCompany" type="text" maxlength="60" placeholder="Vendor / Eng / IT">
+          </div>
+          <div class="sr-field">
+            <label for="vPhone">No. HP (Opsional)</label>
+            <input id="vPhone" type="tel" maxlength="25" placeholder="0812...">
+          </div>
+        </div>
+        <div class="sr-field">
+          <label for="vPurpose">Keperluan *</label>
+          <textarea id="vPurpose" maxlength="160" placeholder="Contoh: Cek kabel ISP / Maintenance AC / Backup" required></textarea>
+        </div>
+        <div class="sr-field">
+          <label for="vEscort">Pendamping IT</label>
+          <input id="vEscort" type="text" maxlength="60" placeholder="Nama staf IT pendamping">
+        </div>
+        <div class="sr-err" id="vErr"></div>
+        <button type="submit" class="sr-btn" id="vBtn">Simpan Check-In</button>
+      </form>
+    </section>
+
+    <section class="sr-card" id="panelTemp" style="display:none">
+      <form id="tempForm">
+        <div class="sr-row2">
+          <div class="sr-field">
+            <label for="tTemp">Suhu (°C) *</label>
+            <input id="tTemp" type="number" step="0.1" min="-10" max="80" placeholder="20.5" required>
+          </div>
+          <div class="sr-field">
+            <label for="tHum">Kelembapan (%)</label>
+            <input id="tHum" type="number" step="1" min="0" max="100" placeholder="50">
+          </div>
+        </div>
+        <div class="sr-live" id="tempLive"></div>
+        <div class="sr-row2">
+          <div class="sr-field">
+            <label for="tAc">Status AC</label>
+            <select id="tAc">
+              <option value="Normal">Normal</option>
+              <option value="Warning">Kurang Dingin</option>
+              <option value="Off">Mati / Error</option>
+            </select>
+          </div>
+          <div class="sr-field">
+            <label for="tUps">Status UPS</label>
+            <select id="tUps">
+              <option value="Normal">Normal</option>
+              <option value="Warning">Warning / Bunyi</option>
+              <option value="Fault">Fault / Mati</option>
+            </select>
+          </div>
+        </div>
+        <div class="sr-field">
+          <label for="tBy">Dicatat oleh *</label>
+          <input id="tBy" type="text" maxlength="60" placeholder="Nama Anda" required>
+        </div>
+        <div class="sr-field">
+          <label for="tNotes">Catatan (Opsional)</label>
+          <textarea id="tNotes" maxlength="200" placeholder="Kondisi pintu, lampu, alarm, atau bau aneh"></textarea>
+        </div>
+        <div class="sr-err" id="tErr"></div>
+        <button type="submit" class="sr-btn" id="tBtn">Simpan Log Suhu</button>
+      </form>
+    </section>
+
+    <section class="sr-card sr-done" id="panelDone" style="display:none">
+      <div class="icon">✅</div>
+      <h2 id="doneTitle">Tersimpan!</h2>
+      <p id="doneMsg">Data berhasil dicatat ke Server Room Log.</p>
+      <button type="button" class="sr-btn" id="doneAgain">Catat Data Lain</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import { db, doc, getDoc, collection, addDoc } from '/fb.js';
+
+    const params = new URLSearchParams(location.search);
+    const roomId = (params.get('room') || 'server-utama').toLowerCase().replace(/[^a-z0-9-_]/g, '');
+    let roomData = { name: roomId === 'server-utama' ? 'Server Room Utama' : roomId.toUpperCase(), minTemp: 16, maxTemp: 24, maxHumidity: 65 };
+
+    const $ = id => document.getElementById(id);
+
+    async function loadRoom() {
+      try {
+        const snap = await getDoc(doc(db, 'server_rooms', roomId));
+        if (snap.exists()) {
+          const d = snap.data();
+          roomData = {
+            name: d.name || roomData.name,
+            minTemp: Number.isFinite(Number(d.minTemp)) ? Number(d.minTemp) : 16,
+            maxTemp: Number.isFinite(Number(d.maxTemp)) ? Number(d.maxTemp) : 24,
+            maxHumidity: Number.isFinite(Number(d.maxHumidity)) ? Number(d.maxHumidity) : 65
+          };
+        }
+      } catch (e) {}
+      $('roomTitle').textContent = roomData.name;
+      $('roomRange').textContent = `Batas aman: ${roomData.minTemp}–${roomData.maxTemp}°C • Kelembapan maks ${roomData.maxHumidity}%`;
+    }
+    loadRoom();
+
+    let activeTab = 'visit';
+    function showTab(t) {
+      activeTab = t;
+      document.querySelectorAll('.sr-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      $('panelVisit').style.display = t === 'visit' ? 'block' : 'none';
+      $('panelTemp').style.display = t === 'temp' ? 'block' : 'none';
+      $('panelDone').style.display = 'none';
+    }
+    document.querySelectorAll('.sr-tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+    $('doneAgain').addEventListener('click', () => showTab(activeTab));
+
+    function nowKeys() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const dateKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      return { iso: d.toISOString(), dateKey, monthKey: dateKey.slice(0, 7) };
+    }
+
+    function updateLiveAlert() {
+      const tVal = $('tTemp').value;
+      const hVal = $('tHum').value;
+      const ac = $('tAc').value;
+      const ups = $('tUps').value;
+      const box = $('tempLive');
+      if (tVal === '') { box.className = 'sr-live'; return; }
+      const temp = Number(tVal);
+      const hum = hVal === '' ? null : Number(hVal);
+      const reasons = [];
+      if (temp > roomData.maxTemp) reasons.push(`suhu di atas ${roomData.maxTemp}°C`);
+      if (temp < roomData.minTemp) reasons.push(`suhu di bawah ${roomData.minTemp}°C`);
+      if (hum !== null && hum > roomData.maxHumidity) reasons.push(`kelembapan di atas ${roomData.maxHumidity}%`);
+      if (ac !== 'Normal') reasons.push(`AC ${ac}`);
+      if (ups !== 'Normal') reasons.push(`UPS ${ups}`);
+      if (reasons.length) {
+        box.className = 'sr-live warn';
+        box.textContent = '⚠ Alert: ' + reasons.join(', ') + '. Segera info IT!';
+      } else {
+        box.className = 'sr-live ok';
+        box.textContent = '✓ Kondisi suhu, kelembapan, AC & UPS dalam batas aman.';
+      }
+    }
+    ['tTemp', 'tHum', 'tAc', 'tUps'].forEach(id => $(id).addEventListener('input', updateLiveAlert));
+
+    $('visitForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('vErr').textContent = '';
+      const visitorName = $('vName').value.trim();
+      const purpose = $('vPurpose').value.trim();
+      if (!visitorName || !purpose) { $('vErr').textContent = 'Nama dan keperluan wajib diisi.'; return; }
+      const btn = $('vBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const k = nowKeys();
+        await addDoc(collection(db, 'server_room_visits'), {
+          roomId,
+          roomName: roomData.name,
+          visitorName,
+          company: $('vCompany').value.trim(),
+          phone: $('vPhone').value.trim(),
+          purpose,
+          escort: $('vEscort').value.trim(),
+          timeIn: k.iso,
+          timeOut: '',
+          status: 'inside',
+          dateKey: k.dateKey,
+          monthKey: k.monthKey
+        });
+        $('visitForm').reset();
+        $('panelVisit').style.display = 'none';
+        $('doneTitle').textContent = 'Check-In Berhasil!';
+        $('doneMsg').textContent = `${visitorName} tercatat masuk ${roomData.name}.`;
+        $('panelDone').style.display = 'block';
+      } catch (err) {
+        $('vErr').textContent = 'Gagal menyimpan: ' + (err.message || err.code);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Check-In';
+      }
+    });
+
+    $('tempForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('tErr').textContent = '';
+      const tVal = $('tTemp').value;
+      const recordedBy = $('tBy').value.trim();
+      if (tVal === '' || !recordedBy) { $('tErr').textContent = 'Suhu dan nama pencatat wajib diisi.'; return; }
+      const tempC = Number(tVal);
+      const humVal = $('tHum').value;
+      const humidity = humVal === '' ? null : Number(humVal);
+      const acStatus = $('tAc').value;
+      const upsStatus = $('tUps').value;
+      const alert = tempC > roomData.maxTemp || tempC < roomData.minTemp ||
+                    (humidity !== null && humidity > roomData.maxHumidity) ||
+                    acStatus !== 'Normal' || upsStatus !== 'Normal';
+      const btn = $('tBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const k = nowKeys();
+        await addDoc(collection(db, 'server_room_temps'), {
+          roomId,
+          roomName: roomData.name,
+          tempC,
+          humidity,
+          acStatus,
+          upsStatus,
+          notes: $('tNotes').value.trim(),
+          recordedBy,
+          recordedAt: k.iso,
+          dateKey: k.dateKey,
+          monthKey: k.monthKey,
+          alert
+        });
+        $('tempForm').reset();
+        updateLiveAlert();
+        $('panelTemp').style.display = 'none';
+        $('doneTitle').textContent = alert ? 'Tersimpan (⚠ Alert)' : 'Log Suhu Tersimpan!';
+        $('doneMsg').textContent = `${roomData.name}: ${tempC}°C${humidity !== null ? ' / ' + humidity + '%' : ''} — dicatat oleh ${recordedBy}.`;
+        $('panelDone').style.display = 'block';
+      } catch (err) {
+        $('tErr').textContent = 'Gagal menyimpan: ' + (err.message || err.code);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Log Suhu';
+      }
+    });
+  </script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

@@ -75,6 +75,12 @@
       cursor: pointer;
     }
   </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="IT Studio">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head>
 <body style="display:flex;flex-direction:column;min-height:100vh">
   <main class="simple-auth">
@@ -83,7 +89,7 @@
         <span class="brand-dot"></span>
         <h1>IT Studio</h1>
       </div>
-      <p class="simple-sub" id="subText">Masuk untuk mendapatkan pengalaman yang menarik</p>
+      <p class="simple-sub" id="subText">Masuk untuk mendapatkan pengalaman menarik</p>
 
       <form id="authForm">
         <label for="email">Email</label>
@@ -287,5 +293,32 @@
       }
     };
   </script>
+<button type="button" id="pwaInstallBtn" style="display:none;position:fixed;right:16px;bottom:48px;z-index:50;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.92);color:#e0f2fe;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.45)">📲 Pasang di HP</button>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+let deferredPrompt = null;
+const pwaBtn = document.getElementById('pwaInstallBtn');
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (pwaBtn) pwaBtn.style.display = 'inline-flex';
+});
+if (pwaBtn) {
+  pwaBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (e) {}
+    deferredPrompt = null;
+    pwaBtn.style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', () => {
+  if (pwaBtn) pwaBtn.style.display = 'none';
+});
+</script>
 </body>
 </html>

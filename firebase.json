@@ -45,6 +45,14 @@
       {
         "source": "/meeting/",
         "destination": "/meeting.html"
+      },
+      {
+        "source": "/server-room",
+        "destination": "/server-room.html"
+      },
+      {
+        "source": "/server-room/",
+        "destination": "/server-room.html"
       }
     ]
   },

@@ -20,6 +20,7 @@ export function applySidebarRole(role) {
   show('/dashboard.html', isIt);
   show('/checklist-admin.html', isIt);
   show('/complaints-admin.html', isIt);
+  show('/server-room-admin.html', isIt);
   show('/signage-admin.html', true);
   show('/meeting-admin.html', true);
   show('/users.html', role === 'admin');

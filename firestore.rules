@@ -109,5 +109,40 @@ service cloud.firestore {
       allow get, list, create, update: if isItOrAdmin();
       allow delete: if isAdmin();
     }
+
+    // Server Room Visitor Log & Temperature (IT Staff & Super Admin manage; QR check-in/temp public create)
+    match /server_rooms/{roomId} {
+      allow get: if true;
+      allow list: if isItOrAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /server_room_visits/{visitId} {
+      allow get, list: if isItOrAdmin();
+      allow create: if isItOrAdmin()
+                    || (request.resource.data.roomId is string
+                        && request.resource.data.roomId.size() > 0
+                        && request.resource.data.visitorName is string
+                        && request.resource.data.visitorName.size() > 0
+                        && request.resource.data.visitorName.size() <= 60
+                        && request.resource.data.purpose is string
+                        && request.resource.data.purpose.size() > 0
+                        && request.resource.data.purpose.size() <= 160
+                        && request.resource.data.status == 'inside');
+      allow update: if isItOrAdmin();
+      allow delete: if isAdmin();
+    }
+    match /server_room_temps/{logId} {
+      allow get, list: if isItOrAdmin();
+      allow create: if isItOrAdmin()
+                    || (request.resource.data.roomId is string
+                        && request.resource.data.roomId.size() > 0
+                        && request.resource.data.tempC is number
+                        && request.resource.data.tempC >= -10
+                        && request.resource.data.tempC <= 80
+                        && request.resource.data.recordedBy is string
+                        && request.resource.data.recordedBy.size() > 0
+                        && request.resource.data.recordedBy.size() <= 60);
+      allow update, delete: if isAdmin();
+    }
   }
 }
