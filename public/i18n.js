@@ -2,11 +2,11 @@
   const STORAGE_KEY = 'itstudio_lang';
   const ID_TO_EN = {
   "IT Studio — Masuk": "IT Studio — Sign In",
-  "Masuk": "In",
+  "Masuk": "Login",
   "Daftar akun baru": "Create new account",
   "Lupa password?": "Forgot password?",
   "← Kembali ke Login": "← Back to Sign In",
-  "Masuk untuk mengelola countdown kamu": "Sign in to manage your IT Studio workspace",
+  "Masuk untuk mengelola countdown kamu": "Sign in to getting more experience",
   "Daftar untuk akses IT Studio (menunggu persetujuan admin)": "Register for IT Studio access (requires admin approval)",
   "Minimal 6 karakter": "Minimum 6 characters",
   "nama@email.com": "name@email.com",
