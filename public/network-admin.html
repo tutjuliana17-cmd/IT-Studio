@@ -4,51 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>IT Studio — Network Monitor</title>
+  <link rel="stylesheet" href="/style.css?v=16">
+  <style>
+    .st-up { color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); }
+    .st-deg { color:#fbbf24; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); }
+    .st-down { color:#f87171; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); }
+    .nm-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+    .nm-mon-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+    .nm-mon-card { background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.16); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+    .nm-mon-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .nm-mon-head h4 { margin:0 0 3px; font-size:15.5px; color:#f8fafc; }
+    .nm-mon-head .meta { font-size:12.5px; color:var(--muted); }
+    .nm-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .nm-frame-box { width:100%; height:440px; border:1px solid rgba(148,163,184,0.2); border-radius:12px; background:#0b1220; }
+    .nm-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-bottom:16px; }
+    .nm-chart-box { background:rgba(2,6,23,0.45); border:1px solid rgba(148,163,184,0.16); border-radius:12px; padding:14px; }
+    .nm-chart-box h4 { margin:0 0 10px; font-size:13px; color:#cbd5e1; }
+  </style>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0b1120">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="IT Studio">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="/style.css?v=16">
-  <style>
-    .nm-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
-    .nm-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:14px; margin-bottom:20px; }
-    .nm-kpi { background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.16); border-radius:14px; padding:16px; }
-    .nm-kpi .lbl { font-size:12px; color:#94a3b8; font-weight:600; margin-bottom:6px; }
-    .nm-kpi .val { font-size:28px; font-weight:800; color:#f8fafc; line-height:1.1; }
-    .nm-kpi .sub { font-size:11.5px; color:#64748b; margin-top:4px; }
-    .nm-kpi.ok .val { color:#34d399; }
-    .nm-kpi.warn .val { color:#fbbf24; }
-    .nm-kpi.bad .val { color:#f87171; }
-    .nm-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
-    .nm-mon-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:14px; }
-    .nm-mon-card { background:rgba(15,23,42,0.78); border:1px solid rgba(148,163,184,0.16); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; }
-    .nm-mon-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
-    .nm-mon-head h4 { margin:0 0 3px; font-size:16px; color:#f8fafc; }
-    .nm-mon-head .meta { font-size:12.5px; color:#94a3b8; }
-    .nm-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .nm-frame-card { margin-top:16px; }
-    .nm-frame-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
-    .nm-frame-box { width:100%; height:440px; border:1px solid rgba(148,163,184,0.2); border-radius:12px; background:#0b1220; }
-    .nm-note { font-size:12.5px; color:#94a3b8; margin:8px 0 0; }
-    .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; white-space:nowrap; }
-    .st-up { color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); }
-    .st-deg { color:#fbbf24; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); }
-    .st-down { color:#f87171; background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.38); }
-    .nm-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-bottom:16px; }
-    .nm-chart-box { background:#0b1220; border:1px solid rgba(148,163,184,0.15); border-radius:12px; padding:14px; }
-    .nm-chart-box h4 { margin:0 0 10px; font-size:13px; color:#cbd5e1; }
-    .nm-filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
-    .nm-filters input, .nm-filters select { padding:8px 11px; border-radius:9px; border:1px solid rgba(148,163,184,0.22); background:#0f172a; color:#f1f5f9; font-size:13px; }
-    .nm-table-wrap { overflow-x:auto; }
-    table.nm-tbl { width:100%; border-collapse:collapse; font-size:13px; }
-    table.nm-tbl th, table.nm-tbl td { text-align:left; padding:10px; border-bottom:1px solid rgba(148,163,184,0.13); vertical-align:top; }
-    table.nm-tbl th { color:#94a3b8; font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
-  </style>
 </head>
-<body class="app-body">
+<body>
   <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head">
         <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
@@ -65,38 +47,48 @@
         <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
       </nav>
       <div class="sidebar-foot">
-        <div class="user-email" id="userEmail">...</div>
-        <button type="button" class="btn ghost small" id="logoutBtn">Logout</button>
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
       </div>
     </aside>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
     <div class="app-main">
-      <header class="app-topbar">
-        <button type="button" class="sidebar-toggle" id="sidebarOpen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-        <div>
-          <h1 class="page-title">Network Monitor</h1>
-          <p class="page-sub">Manage ISP graph links (Cacti / PRTG / UptimeRobot) and track internet downtime logs</p>
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">Network Monitor</span>
+          <span class="role-pill">ISP &amp; Uptime</span>
         </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnQuickInc">+ Log Incident</button>
       </header>
 
-      <div class="app-content">
-        <div class="nm-kpis">
-          <div class="nm-kpi ok" id="kpiStatusCard"><div class="lbl">ISP Status</div><div class="val" id="kpiStatus">Up</div><div class="sub" id="kpiStatusSub">No active outage</div></div>
-          <div class="nm-kpi"><div class="lbl">Active Monitors</div><div class="val" id="kpiMons">0</div><div class="sub">Stored securely in Firestore</div></div>
-          <div class="nm-kpi"><div class="lbl">Incidents This Month</div><div class="val" id="kpiInc">0</div><div class="sub" id="kpiMonthSub">-</div></div>
-          <div class="nm-kpi"><div class="lbl">Downtime This Month</div><div class="val" id="kpiDown">0m</div><div class="sub">Resolved + active logs</div></div>
-        </div>
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Network Monitor &amp; ISP Log</h1>
+            <p>Manage ISP graph links (Cacti / PRTG / UptimeRobot) and track monthly internet downtime.</p>
+          </div>
+        </section>
 
-        <div class="nm-tabs">
-          <button type="button" class="btn small" id="tabMonitors">Live Monitors</button>
-          <button type="button" class="btn ghost small" id="tabIncidents">ISP Downtime Log</button>
+        <section class="uc-stats">
+          <div class="uc-stat"><div class="uc-stat-lbl">ISP Status</div><div class="uc-stat-num" id="kpiStatus" style="color:var(--emerald)">Up</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Active Monitors</div><div class="uc-stat-num" id="kpiMons">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Incidents This Month</div><div class="uc-stat-num" id="kpiInc" style="color:var(--amber)">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Downtime This Month</div><div class="uc-stat-num" id="kpiDown" style="color:#f87171">0m</div></div>
+        </section>
+
+        <div class="uc-toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="month" id="incFilterMonth" style="width:auto;padding:8px 12px">
+            <button type="button" class="btn btn-primary btn-sm" id="tabMonitors">Live Monitors</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tabIncidents">ISP Downtime Log</button>
+          </div>
+          <button type="button" class="btn btn-slate btn-sm" id="exportIncBtn">⬇ Export CSV</button>
         </div>
 
         <!-- TAB 1: LIVE MONITORS -->
         <section id="secMonitors">
-          <div class="card">
-            <h3 style="margin:0 0 12px">Add Monitoring Link</h3>
+          <div class="panel" style="margin-bottom:16px">
+            <h3 style="margin:0 0 12px;font-size:1rem">Add Monitoring Link</h3>
             <form id="monForm">
               <div class="nm-grid2">
                 <label>Monitor / ISP Name *<input id="mName" required maxlength="80" placeholder="e.g. CBN Main ISP"></label>
@@ -106,44 +98,43 @@
                 <label style="grid-column:1/-1">Monitor URL (HTTPS recommended) *<input id="mUrl" type="url" required placeholder="https://nms.cbn.id/graph.php?..."></label>
               </div>
               <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-                <button type="submit" class="btn small">Save Monitor</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Monitor</button>
                 <span id="mMsg" class="muted" style="font-size:13px"></span>
               </div>
             </form>
-            <p class="nm-note">Monitor URLs are stored in Firestore (only visible to IT &amp; Admin), not hardcoded in GitHub.</p>
+            <p class="muted" style="font-size:12.5px;margin:10px 0 0">Monitor URLs are stored in Firestore (only visible to IT &amp; Admin), not hardcoded in GitHub.</p>
           </div>
 
-          <div class="nm-mon-grid" id="monGrid"></div>
+          <div class="panel">
+            <div class="nm-mon-grid" id="monGrid"></div>
+          </div>
 
-          <div class="card nm-frame-card" id="frameCard" style="display:none">
-            <div class="nm-frame-head">
+          <div class="panel" id="frameCard" style="display:none;margin-top:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
               <div>
-                <h3 style="margin:0" id="frameTitle">Live Graph Preview</h3>
+                <h3 style="margin:0;font-size:1rem" id="frameTitle">Live Graph Preview</h3>
                 <div class="muted" style="font-size:12px" id="frameSub"></div>
               </div>
               <div class="nm-actions">
-                <select id="frameRefresh" style="padding:6px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f1f5f9;font-size:12.5px">
+                <select id="frameRefresh" style="width:auto;padding:6px 10px">
                   <option value="0">Auto-refresh: Off</option>
                   <option value="60000">Auto-refresh: 1 min</option>
                   <option value="300000">Auto-refresh: 5 min</option>
                 </select>
-                <button type="button" class="btn ghost small" id="frameReloadBtn">Refresh</button>
-                <a class="btn small" id="frameOpenLink" href="#" target="_blank" rel="noopener">Open in New Tab</a>
-                <button type="button" class="btn ghost small" id="frameCloseBtn">Close</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="frameReloadBtn">Refresh</button>
+                <a class="btn btn-primary btn-sm" id="frameOpenLink" href="#" target="_blank" rel="noopener">Open in New Tab</a>
+                <button type="button" class="btn btn-ghost btn-sm" id="frameCloseBtn">Close</button>
               </div>
             </div>
             <iframe id="frameEl" class="nm-frame-box" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-            <p class="nm-note">If the graph stays blank (blocked by ISP login or X-Frame-Options), click <strong>Open in New Tab</strong>.</p>
+            <p class="muted" style="font-size:12.5px;margin:8px 0 0">If the graph stays blank (blocked by ISP login or X-Frame-Options), click <strong>Open in New Tab</strong>.</p>
           </div>
         </section>
 
         <!-- TAB 2: ISP DOWNTIME LOG -->
         <section id="secIncidents" style="display:none">
-          <div class="card" style="margin-bottom:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-              <h3 style="margin:0">Log ISP Incident / Downtime</h3>
-              <button type="button" class="btn ghost small" id="exportIncBtn">Export CSV</button>
-            </div>
+          <div class="panel" style="margin-bottom:16px" id="incFormPanel">
+            <h3 style="margin:0 0 12px;font-size:1rem">Log ISP Incident / Downtime</h3>
             <form id="incForm">
               <div class="nm-grid2">
                 <label>ISP / Link *<input id="iIsp" required maxlength="60" placeholder="e.g. CBN Main"></label>
@@ -154,35 +145,27 @@
                 <label>Cause / Notes<input id="iNotes" maxlength="200" placeholder="Fiber cut / high latency / router reboot"></label>
               </div>
               <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-                <button type="submit" class="btn small">Save Incident</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Incident</button>
                 <span id="iMsg" class="muted" style="font-size:13px"></span>
               </div>
             </form>
           </div>
 
-          <div class="nm-charts">
-            <div class="nm-chart-box">
-              <h4>Monthly Downtime Trend (Minutes)</h4>
-              <div id="chartMonthly"><div class="muted" style="font-size:13px">No incident data yet.</div></div>
+          <div class="panel">
+            <div class="nm-charts">
+              <div class="nm-chart-box"><h4>Monthly Downtime Trend (Minutes)</h4><div id="chartMonthly"><div class="muted" style="font-size:13px">No incident data yet.</div></div></div>
+              <div class="nm-chart-box"><h4>Incidents by ISP</h4><div id="chartIsp"><div class="muted" style="font-size:13px">No incident data yet.</div></div></div>
             </div>
-            <div class="nm-chart-box">
-              <h4>Incidents by ISP</h4>
-              <div id="chartIsp"><div class="muted" style="font-size:13px">No incident data yet.</div></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="nm-filters">
-              <input type="month" id="incFilterMonth">
-              <select id="incFilterStatus">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <select id="incFilterStatus" style="width:auto;padding:8px 12px">
                 <option value="">All Status</option>
                 <option value="down">Down</option>
                 <option value="monitoring">Monitoring</option>
                 <option value="resolved">Resolved</option>
               </select>
             </div>
-            <div class="nm-table-wrap">
-              <table class="nm-tbl">
+            <div class="uc-table-wrap">
+              <table class="uc-table">
                 <thead>
                   <tr><th>Start</th><th>Recovered</th><th>Duration</th><th>ISP</th><th>Ticket</th><th>Cause / Notes</th><th>Status</th><th>Action</th></tr>
                 </thead>
@@ -191,12 +174,12 @@
             </div>
           </div>
         </section>
-      </div>
-
+      </main>
       <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
   <script src="/config.js"></script>
   <script type="module">
     import {
@@ -206,57 +189,44 @@
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const todayMonth = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    };
-    const fmtDT = iso => {
-      if (!iso) return '—';
-      const d = new Date(iso);
-      return isNaN(d) ? esc(iso) : d.toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
-    };
-    const fmtDur = mins => {
-      if (mins === null || mins === undefined || isNaN(mins)) return '—';
-      if (mins < 60) return `${mins}m`;
-      const h = Math.floor(mins / 60), m = mins % 60;
-      return `${h}h ${m}m`;
-    };
-    const calcMins = (startIso, endIso) => {
-      if (!startIso) return 0;
-      const s = new Date(startIso).getTime();
-      const e = endIso ? new Date(endIso).getTime() : Date.now();
-      if (isNaN(s) || isNaN(e) || e < s) return 0;
-      return Math.round((e - s) / 60000);
-    };
+    const todayMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+    const fmtDT = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); };
+    const fmtDur = mins => { if (mins === null || mins === undefined || isNaN(mins)) return '—'; if (mins < 60) return `${mins}m`; return `${Math.floor(mins / 60)}h ${mins % 60}m`; };
+    const calcMins = (sIso, eIso) => { if (!sIso) return 0; const s = new Date(sIso).getTime(), e = eIso ? new Date(eIso).getTime() : Date.now(); return (isNaN(s) || isNaN(e) || e < s) ? 0 : Math.round((e - s) / 60000); };
 
-    // Sidebar
-    const shell = $('appShell');
-    $('sidebarOpen')?.addEventListener('click', () => shell.classList.add('sidebar-open'));
-    $('sidebarClose')?.addEventListener('click', () => shell.classList.remove('sidebar-open'));
-    $('sidebarBackdrop')?.addEventListener('click', () => shell.classList.remove('sidebar-open'));
-    $('logoutBtn')?.addEventListener('click', async () => { await signOut(auth); location.replace('/'); });
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') appShell.classList.add('sidebar-collapsed');
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+    document.getElementById('btnSignOut').onclick = async () => { await signOut(auth); location.replace('/'); };
 
-    // Tabs
+    const toastEl = $('toast');
+    let tmr;
+    const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2600); };
+
     function switchTab(t) {
-      $('tabMonitors').classList.toggle('ghost', t !== 'mon');
-      $('tabIncidents').classList.toggle('ghost', t !== 'inc');
+      $('tabMonitors').classList.toggle('btn-primary', t === 'mon');
+      $('tabMonitors').classList.toggle('btn-ghost', t !== 'mon');
+      $('tabIncidents').classList.toggle('btn-primary', t === 'inc');
+      $('tabIncidents').classList.toggle('btn-ghost', t !== 'inc');
       $('secMonitors').style.display = t === 'mon' ? 'block' : 'none';
       $('secIncidents').style.display = t === 'inc' ? 'block' : 'none';
     }
     $('tabMonitors').addEventListener('click', () => switchTab('mon'));
     $('tabIncidents').addEventListener('click', () => switchTab('inc'));
+    $('btnQuickInc').addEventListener('click', () => { switchTab('inc'); $('iIsp').focus(); $('incFormPanel').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
 
-    let user = null, isAdmin = false, monitors = [], incidents = [];
-    let currentFrameUrl = '', refreshTimer = null;
-
-    function statusClass(s) {
-      if (s === 'down') return 'st-down';
-      if (s === 'degraded' || s === 'monitoring') return 'st-deg';
-      return 'st-up';
-    }
-    function statusLabel(s) {
-      return ({ up:'Up', degraded:'Degraded', down:'Down', monitoring:'Monitoring', resolved:'Resolved' })[s] || s;
-    }
+    let user = null, isAdmin = false, monitors = [], incidents = [], currentFrameUrl = '', refreshTimer = null;
+    const statusClass = s => s === 'down' ? 'st-down' : (s === 'degraded' || s === 'monitoring') ? 'st-deg' : 'st-up';
+    const statusLabel = s => ({ up:'Up', degraded:'Degraded', down:'Down', monitoring:'Monitoring', resolved:'Resolved' })[s] || s;
 
     function renderKpis() {
       const m = $('incFilterMonth').value || todayMonth();
@@ -266,145 +236,79 @@
       const activeDeg = monitors.filter(x => x.status === 'degraded').length;
       $('kpiMons').textContent = monitors.length;
       $('kpiInc').textContent = mInc.length;
-      $('kpiMonthSub').textContent = m;
       $('kpiDown').textContent = fmtDur(totalMins);
-      const card = $('kpiStatusCard');
-      card.classList.remove('ok', 'warn', 'bad');
-      if (activeDown > 0) {
-        card.classList.add('bad');
-        $('kpiStatus').textContent = 'Down';
-        $('kpiStatusSub').textContent = `${activeDown} link/incident down`;
-      } else if (activeDeg > 0) {
-        card.classList.add('warn');
-        $('kpiStatus').textContent = 'Degraded';
-        $('kpiStatusSub').textContent = `${activeDeg} degraded link`;
-      } else {
-        card.classList.add('ok');
-        $('kpiStatus').textContent = 'Up';
-        $('kpiStatusSub').textContent = 'No active outage';
-      }
+      if (activeDown > 0) { $('kpiStatus').textContent = 'Down'; $('kpiStatus').style.color = '#f87171'; }
+      else if (activeDeg > 0) { $('kpiStatus').textContent = 'Degraded'; $('kpiStatus').style.color = 'var(--amber)'; }
+      else { $('kpiStatus').textContent = 'Up'; $('kpiStatus').style.color = 'var(--emerald)'; }
     }
 
     function renderMonitors() {
       if (!monitors.length) {
-        $('monGrid').innerHTML = '<div class="card muted" style="font-size:13.5px">No monitors added yet. Paste your CBN Cacti / PRTG / UptimeRobot link above.</div>';
+        $('monGrid').innerHTML = '<div class="muted" style="font-size:13.5px">No monitors added yet. Paste your CBN Cacti / PRTG / UptimeRobot link above.</div>';
         return;
       }
       $('monGrid').innerHTML = monitors.map(m => `
         <div class="nm-mon-card">
           <div class="nm-mon-head">
-            <div>
-              <h4>${esc(m.name)}</h4>
-              <div class="meta">${esc(m.type || 'Monitor')}${m.notes ? ' • ' + esc(m.notes) : ''}</div>
-            </div>
-            <span class="pill ${statusClass(m.status)}">${esc(statusLabel(m.status))}</span>
+            <div><h4>${esc(m.name)}</h4><div class="meta">${esc(m.type || 'Monitor')}${m.notes ? ' • ' + esc(m.notes) : ''}</div></div>
+            <span class="status-pill ${statusClass(m.status)}">${esc(statusLabel(m.status))}</span>
           </div>
           <div class="nm-actions">
-            <button type="button" class="btn small" data-preview="${esc(m.id)}">Preview Graph</button>
-            <a class="btn ghost small" href="${esc(m.url)}" target="_blank" rel="noopener">Open in New Tab</a>
-            <select data-setstatus="${esc(m.id)}" style="padding:5px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:#0f172a;color:#f1f5f9;font-size:12px">
+            <button type="button" class="btn btn-primary btn-sm" data-preview="${esc(m.id)}">Preview Graph</button>
+            <a class="btn btn-ghost btn-sm" href="${esc(m.url)}" target="_blank" rel="noopener">Open in New Tab</a>
+            <select data-setstatus="${esc(m.id)}" style="width:auto;padding:5px 8px;font-size:12px">
               <option value="up" ${m.status === 'up' ? 'selected' : ''}>Up</option>
               <option value="degraded" ${m.status === 'degraded' ? 'selected' : ''}>Degraded</option>
               <option value="down" ${m.status === 'down' ? 'selected' : ''}>Down</option>
             </select>
-            ${isAdmin ? `<button type="button" class="btn ghost small" data-delmon="${esc(m.id)}">Delete</button>` : ''}
+            ${isAdmin ? `<button type="button" class="btn btn-ghost btn-sm" data-delmon="${esc(m.id)}">Delete</button>` : ''}
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     function renderCharts() {
-      // Monthly downtime bars
       const byMonth = {};
-      incidents.forEach(i => {
-        const k = i.monthKey || todayMonth();
-        const dur = i.status === 'resolved' ? Number(i.durationMins || 0) : calcMins(i.startTime, i.endTime);
-        byMonth[k] = (byMonth[k] || 0) + dur;
-      });
+      incidents.forEach(i => { const k = i.monthKey || todayMonth(); byMonth[k] = (byMonth[k] || 0) + (i.status === 'resolved' ? Number(i.durationMins || 0) : calcMins(i.startTime, i.endTime)); });
       const months = Object.keys(byMonth).sort().slice(-6);
-      if (!months.length) {
-        $('chartMonthly').innerHTML = '<div class="muted" style="font-size:13px">No incident data yet.</div>';
-      } else {
-        const maxV = Math.max(10, ...months.map(k => byMonth[k]));
-        const W = 420, H = 150, bw = Math.min(46, Math.floor((W - 40) / months.length) - 10);
+      if (!months.length) $('chartMonthly').innerHTML = '<div class="muted" style="font-size:13px">No incident data yet.</div>';
+      else {
+        const maxV = Math.max(10, ...months.map(k => byMonth[k])), W = 420, H = 150, bw = Math.min(46, Math.floor((W - 40) / months.length) - 10);
         const bars = months.map((k, idx) => {
-          const v = byMonth[k];
-          const bh = Math.max(3, Math.round((v / maxV) * 96));
-          const x = 24 + idx * ((W - 40) / months.length) + 4;
-          const y = 118 - bh;
-          return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="#38bdf8"/>
-                  <text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" fill="#e2e8f0" font-size="10.5">${v}m</text>
-                  <text x="${x + bw / 2}" y="138" text-anchor="middle" fill="#94a3b8" font-size="10">${k.slice(2)}</text>`;
+          const v = byMonth[k], bh = Math.max(3, Math.round((v / maxV) * 96)), x = 24 + idx * ((W - 40) / months.length) + 4, y = 118 - bh;
+          return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="#38bdf8"/><text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" fill="#e2e8f0" font-size="10.5">${v}m</text><text x="${x + bw / 2}" y="138" text-anchor="middle" fill="#94a3b8" font-size="10">${k.slice(2)}</text>`;
         }).join('');
         $('chartMonthly').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%">${bars}</svg>`;
       }
-
-      // Incidents by ISP
       const byIsp = {};
-      incidents.forEach(i => {
-        const k = i.isp || 'Unknown';
-        byIsp[k] = (byIsp[k] || 0) + 1;
-      });
+      incidents.forEach(i => { const k = i.isp || 'Unknown'; byIsp[k] = (byIsp[k] || 0) + 1; });
       const entries = Object.entries(byIsp).sort((a, b) => b[1] - a[1]).slice(0, 6);
-      if (!entries.length) {
-        $('chartIsp').innerHTML = '<div class="muted" style="font-size:13px">No incident data yet.</div>';
-      } else {
+      if (!entries.length) $('chartIsp').innerHTML = '<div class="muted" style="font-size:13px">No incident data yet.</div>';
+      else {
         const maxC = Math.max(1, ...entries.map(e => e[1]));
-        $('chartIsp').innerHTML = entries.map(([name, cnt]) => {
-          const pct = Math.round((cnt / maxC) * 100);
-          return `<div style="margin-bottom:9px">
-            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
-              <span>${esc(name)}</span><strong>${cnt}</strong>
-            </div>
-            <div style="height:8px;background:rgba(148,163,184,0.16);border-radius:999px;overflow:hidden">
-              <div style="height:100%;width:${pct}%;background:#f59e0b;border-radius:999px"></div>
-            </div>
-          </div>`;
-        }).join('');
+        $('chartIsp').innerHTML = entries.map(([name, cnt]) => `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>${esc(name)}</span><strong>${cnt}</strong></div><div style="height:8px;background:rgba(148,163,184,0.16);border-radius:999px;overflow:hidden"><div style="height:100%;width:${Math.round((cnt / maxC) * 100)}%;background:#f59e0b;border-radius:999px"></div></div></div>`).join('');
       }
     }
 
     function renderIncidents() {
-      const m = $('incFilterMonth').value;
-      const st = $('incFilterStatus').value;
+      const m = $('incFilterMonth').value, st = $('incFilterStatus').value;
       const filtered = incidents.filter(i => (!m || i.monthKey === m) && (!st || i.status === st));
       renderCharts();
-      if (!filtered.length) {
-        $('incBody').innerHTML = '<tr><td colspan="8" class="muted">No ISP incident logs match the current filter.</td></tr>';
-        return;
-      }
-      $('incBody').innerHTML = filtered.map(i => {
-        const dur = i.status === 'resolved' ? Number(i.durationMins || 0) : calcMins(i.startTime, i.endTime);
-        return `<tr>
-          <td>${fmtDT(i.startTime)}</td>
-          <td>${fmtDT(i.endTime)}</td>
-          <td><strong>${fmtDur(dur)}</strong></td>
-          <td>${esc(i.isp)}</td>
-          <td>${esc(i.ticket || '—')}</td>
-          <td>${esc(i.notes || '—')}</td>
-          <td><span class="pill ${statusClass(i.status)}">${esc(statusLabel(i.status))}</span></td>
-          <td style="white-space:nowrap">
-            ${i.status !== 'resolved' ? `<button type="button" class="btn small" data-resolve="${esc(i.id)}">Resolve</button>` : ''}
-            ${isAdmin ? `<button type="button" class="btn ghost small" data-delinc="${esc(i.id)}">Delete</button>` : ''}
-          </td>
-        </tr>`;
-      }).join('');
+      if (!filtered.length) { $('incBody').innerHTML = '<tr><td colspan="8" class="muted">No ISP incident logs match the current filter.</td></tr>'; return; }
+      $('incBody').innerHTML = filtered.map(i => `<tr>
+        <td>${fmtDT(i.startTime)}</td><td>${fmtDT(i.endTime)}</td>
+        <td><strong>${fmtDur(i.status === 'resolved' ? Number(i.durationMins || 0) : calcMins(i.startTime, i.endTime))}</strong></td>
+        <td>${esc(i.isp)}</td><td>${esc(i.ticket || '—')}</td><td>${esc(i.notes || '—')}</td>
+        <td><span class="status-pill ${statusClass(i.status)}">${esc(statusLabel(i.status))}</span></td>
+        <td style="white-space:nowrap">
+          ${i.status !== 'resolved' ? `<button type="button" class="btn btn-primary btn-sm" data-resolve="${esc(i.id)}">Resolve</button>` : ''}
+          ${isAdmin ? `<button type="button" class="btn btn-ghost btn-sm" data-delinc="${esc(i.id)}">Delete</button>` : ''}
+        </td></tr>`).join('');
     }
 
     async function loadAll() {
-      try {
-        const ms = await getDocs(collection(db, 'network_monitors'));
-        monitors = ms.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-      } catch (e) { monitors = []; }
-      try {
-        const is = await getDocs(collection(db, 'isp_incidents'));
-        incidents = is.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(b.startTime || '').localeCompare(String(a.startTime || '')));
-      } catch (e) { incidents = []; }
-      renderKpis();
-      renderMonitors();
-      renderIncidents();
+      try { monitors = (await getDocs(collection(db, 'network_monitors'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))); } catch (e) { monitors = []; }
+      try { incidents = (await getDocs(collection(db, 'isp_incidents'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.startTime || '').localeCompare(String(a.startTime || ''))); } catch (e) { incidents = []; }
+      renderKpis(); renderMonitors(); renderIncidents();
     }
 
     function openFrame(m) {
@@ -419,125 +323,59 @@
     function scheduleRefresh() {
       clearInterval(refreshTimer);
       const ms = Number($('frameRefresh').value || 0);
-      if (ms > 0 && currentFrameUrl && $('frameCard').style.display !== 'none') {
-        refreshTimer = setInterval(() => {
-          $('frameEl').src = currentFrameUrl;
-        }, ms);
-      }
+      if (ms > 0 && currentFrameUrl && $('frameCard').style.display !== 'none') refreshTimer = setInterval(() => { $('frameEl').src = currentFrameUrl; }, ms);
     }
     $('frameRefresh').addEventListener('change', scheduleRefresh);
     $('frameReloadBtn').addEventListener('click', () => { if (currentFrameUrl) $('frameEl').src = currentFrameUrl; });
-    $('frameCloseBtn').addEventListener('click', () => {
-      clearInterval(refreshTimer);
-      $('frameEl').src = 'about:blank';
-      $('frameCard').style.display = 'none';
-    });
+    $('frameCloseBtn').addEventListener('click', () => { clearInterval(refreshTimer); $('frameEl').src = 'about:blank'; $('frameCard').style.display = 'none'; });
 
     $('monGrid').addEventListener('click', async e => {
       const pv = e.target.closest('[data-preview]');
-      if (pv) {
-        const m = monitors.find(x => x.id === pv.dataset.preview);
-        if (m) { openFrame(m); scheduleRefresh(); }
-        return;
-      }
+      if (pv) { const m = monitors.find(x => x.id === pv.dataset.preview); if (m) { openFrame(m); scheduleRefresh(); } return; }
       const dm = e.target.closest('[data-delmon]');
-      if (dm && isAdmin && confirm('Delete this monitor link?')) {
-        await deleteDoc(doc(db, 'network_monitors', dm.dataset.delmon));
-        await loadAll();
-      }
+      if (dm && isAdmin && confirm('Delete this monitor link?')) { await deleteDoc(doc(db, 'network_monitors', dm.dataset.delmon)); await loadAll(); }
     });
     $('monGrid').addEventListener('change', async e => {
       const sel = e.target.closest('[data-setstatus]');
-      if (sel) {
-        await updateDoc(doc(db, 'network_monitors', sel.dataset.setstatus), { status: sel.value });
-        await loadAll();
-      }
+      if (sel) { await updateDoc(doc(db, 'network_monitors', sel.dataset.setstatus), { status: sel.value }); showToast('Status updated!'); await loadAll(); }
     });
-
     $('monForm').addEventListener('submit', async e => {
       e.preventDefault();
       const url = $('mUrl').value.trim();
       if (!/^https?:\/\//i.test(url)) return;
-      await addDoc(collection(db, 'network_monitors'), {
-        name: $('mName').value.trim(),
-        type: $('mType').value,
-        notes: $('mNote').value.trim(),
-        status: $('mStatus').value,
-        url,
-        createdAt: new Date().toISOString()
-      });
-      $('monForm').reset();
-      $('mMsg').textContent = 'Monitor saved!';
-      setTimeout(() => { $('mMsg').textContent = ''; }, 2500);
-      await loadAll();
+      await addDoc(collection(db, 'network_monitors'), { name: $('mName').value.trim(), type: $('mType').value, notes: $('mNote').value.trim(), status: $('mStatus').value, url, createdAt: new Date().toISOString() });
+      $('monForm').reset(); showToast('Monitor saved!'); await loadAll();
     });
-
     $('incForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const startVal = $('iStart').value;
-      const endVal = $('iEnd').value;
-      const startTime = new Date(startVal).toISOString();
-      const endTime = endVal ? new Date(endVal).toISOString() : '';
-      const status = $('iStatus').value;
-      const monthKey = startVal.slice(0, 7);
-      const durationMins = endTime ? calcMins(startTime, endTime) : 0;
+      const startVal = $('iStart').value, endVal = $('iEnd').value;
+      const startTime = new Date(startVal).toISOString(), endTime = endVal ? new Date(endVal).toISOString() : '';
       await addDoc(collection(db, 'isp_incidents'), {
-        isp: $('iIsp').value.trim(),
-        startTime, endTime,
-        durationMins,
-        ticket: $('iTicket').value.trim(),
-        notes: $('iNotes').value.trim(),
-        status,
-        monthKey,
-        createdBy: user.email.split('@')[0]
+        isp: $('iIsp').value.trim(), startTime, endTime, durationMins: endTime ? calcMins(startTime, endTime) : 0,
+        ticket: $('iTicket').value.trim(), notes: $('iNotes').value.trim(), status: $('iStatus').value,
+        monthKey: startVal.slice(0, 7), createdBy: user.email.split('@')[0]
       });
-      $('incForm').reset();
-      $('iMsg').textContent = 'Incident saved!';
-      setTimeout(() => { $('iMsg').textContent = ''; }, 2500);
-      await loadAll();
+      $('incForm').reset(); showToast('Incident saved!'); await loadAll();
     });
-
     $('incBody').addEventListener('click', async e => {
       const rv = e.target.closest('[data-resolve]');
-      if (rv) {
-        const inc = incidents.find(x => x.id === rv.dataset.resolve);
-        const endIso = new Date().toISOString();
-        await updateDoc(doc(db, 'isp_incidents', rv.dataset.resolve), {
-          status: 'resolved',
-          endTime: endIso,
-          durationMins: inc ? calcMins(inc.startTime, endIso) : 0
-        });
-        await loadAll();
-        return;
-      }
+      if (rv) { const inc = incidents.find(x => x.id === rv.dataset.resolve); const endIso = new Date().toISOString(); await updateDoc(doc(db, 'isp_incidents', rv.dataset.resolve), { status: 'resolved', endTime: endIso, durationMins: inc ? calcMins(inc.startTime, endIso) : 0 }); showToast('Incident resolved!'); await loadAll(); return; }
       const dl = e.target.closest('[data-delinc]');
-      if (dl && isAdmin && confirm('Delete this incident log?')) {
-        await deleteDoc(doc(db, 'isp_incidents', dl.dataset.delinc));
-        await loadAll();
-      }
+      if (dl && isAdmin && confirm('Delete this incident log?')) { await deleteDoc(doc(db, 'isp_incidents', dl.dataset.delinc)); await loadAll(); }
     });
-
     $('exportIncBtn').addEventListener('click', () => {
       const m = $('incFilterMonth').value;
-      const rows = incidents.filter(i => !m || i.monthKey === m).map(i => [
-        i.startTime, i.endTime, i.status === 'resolved' ? i.durationMins : calcMins(i.startTime, i.endTime),
-        i.isp, i.ticket, i.status, i.notes, i.createdBy
-      ]);
       const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const lines = [['Start', 'Recovered', 'Duration Mins', 'ISP', 'Ticket', 'Status', 'Notes', 'Logged By'].map(cell).join(',')]
-        .concat(rows.map(r => r.map(cell).join(',')));
+      const rows = incidents.filter(i => !m || i.monthKey === m).map(i => [i.startTime, i.endTime, i.status === 'resolved' ? i.durationMins : calcMins(i.startTime, i.endTime), i.isp, i.ticket, i.status, i.notes, i.createdBy]);
+      const lines = [['Start', 'Recovered', 'Duration Mins', 'ISP', 'Ticket', 'Status', 'Notes', 'Logged By'].map(cell).join(',')].concat(rows.map(r => r.map(cell).join(',')));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `isp-downtime-${m || 'all'}.csv`;
-      a.click();
+      a.download = `isp-downtime-${m || 'all'}.csv`; a.click();
     });
 
-    $('incFilterMonth').addEventListener('change', () => { renderKpis(); renderIncidents(); });
-    $('incFilterStatus').addEventListener('change', renderIncidents);
-
+    ['incFilterMonth', 'incFilterStatus'].forEach(id => $(id).addEventListener('change', () => { renderKpis(); renderIncidents(); }));
     $('incFilterMonth').value = todayMonth();
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
     $('iStart').value = now.toISOString().slice(0, 16);
 
     user = await requireRole(['admin', 'it']);

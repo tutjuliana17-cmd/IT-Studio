@@ -3,35 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>IT Studio — Server Room Log &amp; Suhu</title>
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#0b1120">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="IT Studio">
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <title>IT Studio — Server Room Log &amp; Temperature</title>
   <link rel="stylesheet" href="/style.css?v=16">
   <style>
-    .sr-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
-    .sr-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:14px; margin-bottom:20px; }
-    .sr-kpi { background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.16); border-radius:14px; padding:16px; }
-    .sr-kpi .lbl { font-size:12px; color:#94a3b8; font-weight:600; margin-bottom:6px; }
-    .sr-kpi .val { font-size:28px; font-weight:800; color:#f8fafc; line-height:1.1; }
-    .sr-kpi .sub { font-size:11.5px; color:#64748b; margin-top:4px; }
-    .sr-kpi.warn .val { color:#f87171; }
-    .sr-kpi.ok .val { color:#34d399; }
+    .st-open { color:#f87171; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); }
+    .st-prog { color:#fbbf24; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); }
+    .st-done { color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); }
     .sr-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
-    .sr-filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
-    .sr-filters input, .sr-filters select { padding:8px 11px; border-radius:9px; border:1px solid rgba(148,163,184,0.22); background:#0f172a; color:#f1f5f9; font-size:13px; }
-    .badge-in { color:#fbbf24; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); }
-    .badge-out { color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); }
-    .badge-alert { color:#f87171; background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.38); }
-    .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; white-space:nowrap; }
-    .sr-chart-wrap { width:100%; overflow-x:auto; background:#0b1220; border:1px solid rgba(148,163,184,0.15); border-radius:12px; padding:14px; margin-bottom:16px; }
-    .sr-room-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
-    .sr-room-card { background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.16); border-radius:14px; padding:16px; }
-    .sr-room-card h4 { margin:0 0 4px; font-size:16px; color:#f8fafc; }
-    .sr-room-card .meta { font-size:12.5px; color:#94a3b8; margin-bottom:12px; }
+    .sr-chart-wrap { width:100%; overflow-x:auto; background:rgba(2,6,23,0.45); border:1px solid rgba(148,163,184,0.16); border-radius:12px; padding:14px; margin-bottom:16px; }
+    .sr-room-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .sr-room-card { background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.16); border-radius:14px; padding:16px; }
+    .sr-room-card h4 { margin:0 0 4px; font-size:15.5px; color:#f8fafc; }
+    .sr-room-card .meta { font-size:12.5px; color:var(--muted); margin-bottom:12px; }
     .sr-room-card .actions { display:flex; gap:8px; flex-wrap:wrap; }
     #qrPrintArea { display:none; }
     @media print {
@@ -43,14 +26,17 @@
       }
       #qrPrintArea img { width:320px; height:320px; margin:16px 0; border:2px solid #111; border-radius:12px; padding:10px; }
     }
-    .sr-table-wrap { overflow-x:auto; }
-    table.sr-tbl { width:100%; border-collapse:collapse; font-size:13px; }
-    table.sr-tbl th, table.sr-tbl td { text-align:left; padding:10px 10px; border-bottom:1px solid rgba(148,163,184,0.13); vertical-align:top; }
-    table.sr-tbl th { color:#94a3b8; font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
   </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="IT Studio">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head>
-<body class="app-body">
+<body>
   <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head">
         <a href="/dashboard.html" class="sidebar-brand"><span class="brand-dot"></span>IT Studio</a>
@@ -67,74 +53,80 @@
         <a href="/users.html" class="nav-item" id="navUsers" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>User Control</span></a>
       </nav>
       <div class="sidebar-foot">
-        <div class="user-email" id="userEmail">...</div>
-        <button type="button" class="btn ghost small" id="logoutBtn">Logout</button>
+        <div class="sidebar-user" id="userEmail">...</div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSignOut" style="width:100%;justify-content:flex-start">Sign Out</button>
       </div>
     </aside>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
     <div class="app-main">
-      <header class="app-topbar">
-        <button type="button" class="sidebar-toggle" id="sidebarOpen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-        <div>
-          <h1 class="page-title">Server Room Log &amp; Suhu</h1>
-          <p class="page-sub">Buku tamu ruang server, pantau suhu/AC/UPS, dan poster QR pintu</p>
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button type="button" class="sidebar-toggle reopen-btn" id="sidebarOpen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/></svg></button>
+          <span style="font-weight:700;font-size:0.98rem">Server Room</span>
+          <span class="role-pill">Log &amp; Temp</span>
         </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnQuickCheckIn">+ Check-In</button>
       </header>
 
-      <div class="app-content">
-        <div class="sr-kpis">
-          <div class="sr-kpi"><div class="lbl">Tamu Masih di Dalam</div><div class="val" id="kpiInside">0</div><div class="sub">Status check-in aktif</div></div>
-          <div class="sr-kpi"><div class="lbl">Kunjungan Bulan Ini</div><div class="val" id="kpiVisits">0</div><div class="sub" id="kpiMonthSub">-</div></div>
-          <div class="sr-kpi ok" id="kpiTempCard"><div class="lbl">Suhu Terakhir</div><div class="val" id="kpiTemp">—</div><div class="sub" id="kpiTempSub">Belum ada log</div></div>
-          <div class="sr-kpi" id="kpiAlertCard"><div class="lbl">Alert Bulan Ini</div><div class="val" id="kpiAlerts">0</div><div class="sub">Suhu / kelembapan / AC / UPS</div></div>
-        </div>
+      <main class="container">
+        <section class="section-head">
+          <div>
+            <h1>Server Room Log &amp; Temperature</h1>
+            <p>Digital visitor log, temperature/AC/UPS monitoring, and printable door QR posters.</p>
+          </div>
+        </section>
 
-        <div class="sr-tabs">
-          <button type="button" class="btn small" data-tab="visits" id="tabVisits">Buku Tamu</button>
-          <button type="button" class="btn ghost small" data-tab="temps" id="tabTemps">Suhu &amp; AC/UPS</button>
-          <button type="button" class="btn ghost small" data-tab="rooms" id="tabRooms">Ruang &amp; QR</button>
+        <section class="uc-stats">
+          <div class="uc-stat"><div class="uc-stat-lbl">Visitors Inside</div><div class="uc-stat-num" id="kpiInside" style="color:var(--amber)">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Visits This Month</div><div class="uc-stat-num" id="kpiVisits">0</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Latest Temperature</div><div class="uc-stat-num" id="kpiTemp" style="color:var(--emerald)">—</div></div>
+          <div class="uc-stat"><div class="uc-stat-lbl">Alerts This Month</div><div class="uc-stat-num" id="kpiAlerts" style="color:#f87171">0</div></div>
+        </section>
+
+        <div class="uc-toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="month" id="filterMonth" style="width:auto;padding:8px 12px">
+            <button type="button" class="btn btn-primary btn-sm" data-tab="visits" id="tabVisits">Visitor Log</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-tab="temps" id="tabTemps">Temp &amp; AC/UPS</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-tab="rooms" id="tabRooms">Rooms &amp; QR</button>
+          </div>
+          <button type="button" class="btn btn-slate btn-sm" id="btnExportCsv">⬇ Export CSV</button>
         </div>
 
         <!-- TAB: VISITS -->
         <section id="secVisits">
-          <div class="card" style="margin-bottom:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-              <h3 style="margin:0">Tambah Kunjungan Manual</h3>
-              <button type="button" class="btn ghost small" id="exportVisitsBtn">Export CSV</button>
-            </div>
+          <div class="panel" style="margin-bottom:16px" id="visitFormPanel">
+            <h3 style="margin:0 0 12px;font-size:1rem">Add Manual Visit</h3>
             <form id="adminVisitForm">
               <div class="sr-grid2">
-                <label>Ruang<select id="avRoom"></select></label>
-                <label>Nama Pengunjung *<input id="avName" required maxlength="60" placeholder="Nama lengkap"></label>
-                <label>Instansi / Dept<input id="avCompany" maxlength="60" placeholder="Vendor / Eng / IT"></label>
-                <label>No. HP<input id="avPhone" maxlength="25" placeholder="0812..."></label>
-                <label>Keperluan *<input id="avPurpose" required maxlength="160" placeholder="Cek kabel / maintenance"></label>
-                <label>Pendamping IT<input id="avEscort" maxlength="60" placeholder="Nama IT"></label>
+                <label>Room<select id="avRoom"></select></label>
+                <label>Visitor Name *<input id="avName" required maxlength="60" placeholder="Full name"></label>
+                <label>Company / Dept<input id="avCompany" maxlength="60" placeholder="Vendor / Eng / IT"></label>
+                <label>Phone<input id="avPhone" maxlength="25" placeholder="0812..."></label>
+                <label>Purpose *<input id="avPurpose" required maxlength="160" placeholder="Cable check / maintenance"></label>
+                <label>IT Escort<input id="avEscort" maxlength="60" placeholder="Escorting IT staff"></label>
               </div>
               <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-                <button type="submit" class="btn small">Catat Check-In</button>
+                <button type="submit" class="btn btn-primary btn-sm">Record Check-In</button>
                 <span id="avMsg" class="muted" style="font-size:13px"></span>
               </div>
             </form>
           </div>
 
-          <div class="card">
-            <div class="sr-filters">
-              <input type="month" id="filterMonth">
-              <select id="filterRoom"><option value="">Semua Ruang</option></select>
-              <select id="filterStatus">
-                <option value="">Semua Status</option>
-                <option value="inside">Di Dalam</option>
-                <option value="out">Sudah Keluar</option>
+          <div class="panel">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <select id="filterRoom" style="width:auto;padding:8px 12px"><option value="">All Rooms</option></select>
+              <select id="filterStatus" style="width:auto;padding:8px 12px">
+                <option value="">All Status</option>
+                <option value="inside">Inside</option>
+                <option value="out">Checked Out</option>
               </select>
             </div>
-            <div class="sr-table-wrap">
-              <table class="sr-tbl">
+            <div class="uc-table-wrap">
+              <table class="uc-table">
                 <thead>
-                  <tr><th>Masuk</th><th>Keluar</th><th>Ruang</th><th>Pengunjung</th><th>Keperluan</th><th>Status</th><th>Aksi</th></tr>
+                  <tr><th>In</th><th>Out</th><th>Room</th><th>Visitor</th><th>Purpose</th><th>Status</th><th>Action</th></tr>
                 </thead>
-                <tbody id="visitsBody"><tr><td colspan="7" class="muted">Memuat...</td></tr></tbody>
+                <tbody id="visitsBody"><tr><td colspan="7" class="muted">Loading...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -142,39 +134,35 @@
 
         <!-- TAB: TEMPS -->
         <section id="secTemps" style="display:none">
-          <div class="card" style="margin-bottom:16px">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-              <h3 style="margin:0">Catat Suhu &amp; Kondisi Ruang</h3>
-              <button type="button" class="btn ghost small" id="exportTempsBtn">Export CSV</button>
-            </div>
+          <div class="panel" style="margin-bottom:16px">
+            <h3 style="margin:0 0 12px;font-size:1rem">Log Temperature &amp; Room Status</h3>
             <form id="adminTempForm">
               <div class="sr-grid2">
-                <label>Ruang<select id="atRoom"></select></label>
-                <label>Suhu (°C) *<input id="atTemp" type="number" step="0.1" min="-10" max="80" required placeholder="20.5"></label>
-                <label>Kelembapan (%)<input id="atHum" type="number" step="1" min="0" max="100" placeholder="50"></label>
-                <label>Status AC<select id="atAc"><option value="Normal">Normal</option><option value="Warning">Kurang Dingin</option><option value="Off">Mati / Error</option></select></label>
-                <label>Status UPS<select id="atUps"><option value="Normal">Normal</option><option value="Warning">Warning / Bunyi</option><option value="Fault">Fault / Mati</option></select></label>
-                <label>Catatan<input id="atNotes" maxlength="200" placeholder="Opsional"></label>
+                <label>Room<select id="atRoom"></select></label>
+                <label>Temperature (°C) *<input id="atTemp" type="number" step="0.1" min="-10" max="80" required placeholder="20.5"></label>
+                <label>Humidity (%)<input id="atHum" type="number" step="1" min="0" max="100" placeholder="50"></label>
+                <label>AC Status<select id="atAc"><option value="Normal">Normal</option><option value="Warning">Weak Cooling</option><option value="Off">Off / Error</option></select></label>
+                <label>UPS Status<select id="atUps"><option value="Normal">Normal</option><option value="Warning">Warning / Beeping</option><option value="Fault">Fault / Off</option></select></label>
+                <label>Notes<input id="atNotes" maxlength="200" placeholder="Optional"></label>
               </div>
               <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-                <button type="submit" class="btn small">Simpan Log Suhu</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Temp Log</button>
                 <span id="atMsg" class="muted" style="font-size:13px"></span>
               </div>
             </form>
           </div>
 
-          <div class="card">
-            <div class="sr-filters">
-              <input type="month" id="tempFilterMonth">
-              <select id="tempFilterRoom"><option value="">Semua Ruang</option></select>
+          <div class="panel">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <select id="tempFilterRoom" style="width:auto;padding:8px 12px"><option value="">All Rooms</option></select>
             </div>
-            <div class="sr-chart-wrap" id="tempChartWrap"><div class="muted" style="font-size:13px">Grafik suhu akan tampil setelah ada log.</div></div>
-            <div class="sr-table-wrap">
-              <table class="sr-tbl">
+            <div class="sr-chart-wrap" id="tempChartWrap"><div class="muted" style="font-size:13px">Temperature chart will appear once logs are recorded.</div></div>
+            <div class="uc-table-wrap">
+              <table class="uc-table">
                 <thead>
-                  <tr><th>Waktu</th><th>Ruang</th><th>Suhu</th><th>RH%</th><th>AC / UPS</th><th>Status</th><th>Oleh</th><th>Aksi</th></tr>
+                  <tr><th>Time</th><th>Room</th><th>Temp</th><th>RH%</th><th>AC / UPS</th><th>Status</th><th>By</th><th>Action</th></tr>
                 </thead>
-                <tbody id="tempsBody"><tr><td colspan="8" class="muted">Memuat...</td></tr></tbody>
+                <tbody id="tempsBody"><tr><td colspan="8" class="muted">Loading...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -182,39 +170,40 @@
 
         <!-- TAB: ROOMS & QR -->
         <section id="secRooms" style="display:none">
-          <div class="card" id="roomFormCard" style="margin-bottom:16px">
-            <h3 style="margin:0 0 12px">Tambah / Ubah Ruang Server</h3>
+          <div class="panel" id="roomFormCard" style="margin-bottom:16px">
+            <h3 style="margin:0 0 12px;font-size:1rem">Add / Edit Server Room</h3>
             <form id="roomForm">
               <div class="sr-grid2">
-                <label>ID Ruang (slug) *<input id="rId" required placeholder="server-utama" pattern="[a-z0-9-_]+"></label>
-                <label>Nama Ruang *<input id="rName" required placeholder="Server Room Utama"></label>
-                <label>Suhu Min (°C)<input id="rMin" type="number" step="0.5" value="16"></label>
-                <label>Suhu Maks (°C)<input id="rMax" type="number" step="0.5" value="24"></label>
-                <label>RH Maks (%)<input id="rHum" type="number" step="1" value="65"></label>
+                <label>Room ID (slug) *<input id="rId" required placeholder="server-utama" pattern="[a-z0-9-_]+"></label>
+                <label>Room Name *<input id="rName" required placeholder="Main Server Room"></label>
+                <label>Min Temp (°C)<input id="rMin" type="number" step="0.5" value="16"></label>
+                <label>Max Temp (°C)<input id="rMax" type="number" step="0.5" value="24"></label>
+                <label>Max RH (%)<input id="rHum" type="number" step="1" value="65"></label>
               </div>
               <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-                <button type="submit" class="btn small">Simpan Ruang</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Room</button>
                 <span id="rMsg" class="muted" style="font-size:13px"></span>
               </div>
             </form>
           </div>
-
-          <div class="sr-room-grid" id="roomGrid"></div>
+          <div class="panel">
+            <div class="sr-room-grid" id="roomGrid"></div>
+          </div>
         </section>
-      </div>
-
+      </main>
       <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
     </div>
   </div>
 
   <div id="qrPrintArea">
     <h1 id="qrRoomName" style="margin:0;font-size:32px">Server Room</h1>
-    <p style="font-size:16px;margin:8px 0 0;color:#444">Scan QR untuk Buku Tamu &amp; Cek Suhu</p>
+    <p style="font-size:16px;margin:8px 0 0;color:#444">Scan QR for Visitor Log &amp; Temperature Check</p>
     <img id="qrImg" alt="QR Code">
     <p id="qrUrlText" style="font-size:13px;color:#555;word-break:break-all"></p>
     <p style="font-size:12px;color:#777;margin-top:18px">@2026 - IT Aloft Kebonjer</p>
   </div>
 
+  <div class="toast" id="toast"></div>
   <script src="/config.js"></script>
   <script type="module">
     import {
@@ -227,7 +216,7 @@
     const fmtTime = iso => {
       if (!iso) return '—';
       const d = new Date(iso);
-      return isNaN(d) ? esc(iso) : d.toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+      return isNaN(d) ? esc(iso) : d.toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
     };
     const todayMonth = () => {
       const d = new Date();
@@ -240,75 +229,70 @@
       return { iso: d.toISOString(), dateKey, monthKey: dateKey.slice(0, 7) };
     };
 
-    // Sidebar toggle
-    const shell = $('appShell');
-    $('sidebarOpen')?.addEventListener('click', () => shell.classList.add('sidebar-open'));
-    $('sidebarClose')?.addEventListener('click', () => shell.classList.remove('sidebar-open'));
-    $('sidebarBackdrop')?.addEventListener('click', () => shell.classList.remove('sidebar-open'));
-    $('logoutBtn')?.addEventListener('click', async () => { await signOut(auth); location.replace('/'); });
+    const appShell = document.getElementById('appShell');
+    const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
+    if (!isMobile() && localStorage.getItem('itstudio_sidebar') === 'collapsed') appShell.classList.add('sidebar-collapsed');
+    document.getElementById('sidebarClose').onclick = () => {
+      if (isMobile()) appShell.classList.remove('sidebar-mobile-open');
+      else { appShell.classList.add('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'collapsed'); }
+    };
+    document.getElementById('sidebarOpen').onclick = () => {
+      if (isMobile()) appShell.classList.add('sidebar-mobile-open');
+      else { appShell.classList.remove('sidebar-collapsed'); localStorage.setItem('itstudio_sidebar', 'open'); }
+    };
+    document.getElementById('sidebarBackdrop').onclick = () => appShell.classList.remove('sidebar-mobile-open');
+    document.getElementById('btnSignOut').onclick = async () => { await signOut(auth); location.replace('/'); };
 
-    // Tabs
+    const toastEl = $('toast');
+    let tmr;
+    const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2600); };
+
+    let activeTab = 'visits';
     const tabMap = { visits: ['tabVisits', 'secVisits'], temps: ['tabTemps', 'secTemps'], rooms: ['tabRooms', 'secRooms'] };
     function switchTab(name) {
+      activeTab = name;
       Object.entries(tabMap).forEach(([k, [btnId, secId]]) => {
-        $(btnId).classList.toggle('ghost', k !== name);
+        const btn = $(btnId);
+        btn.classList.toggle('btn-primary', k === name);
+        btn.classList.toggle('btn-ghost', k !== name);
         $(secId).style.display = k === name ? 'block' : 'none';
       });
     }
     Object.keys(tabMap).forEach(k => $(tabMap[k][0]).addEventListener('click', () => switchTab(k)));
+    $('btnQuickCheckIn').addEventListener('click', () => { switchTab('visits'); $('avName').focus(); $('visitFormPanel').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
 
-    let user = null;
-    let isAdmin = false;
-    let rooms = [];
-    let visits = [];
-    let temps = [];
-
-    function roomById(id) {
-      return rooms.find(r => r.id === id) || { id, name: id === 'server-utama' ? 'Server Room Utama' : id, minTemp: 16, maxTemp: 24, maxHumidity: 65 };
-    }
+    let user = null, isAdmin = false, rooms = [], visits = [], temps = [];
+    const roomById = id => rooms.find(r => r.id === id) || { id, name: id === 'server-utama' ? 'Main Server Room' : id, minTemp: 16, maxTemp: 24, maxHumidity: 65 };
 
     function populateRoomSelects() {
-      const list = rooms.length ? rooms : [{ id: 'server-utama', name: 'Server Room Utama', minTemp: 16, maxTemp: 24, maxHumidity: 65 }];
+      const list = rooms.length ? rooms : [{ id: 'server-utama', name: 'Main Server Room', minTemp: 16, maxTemp: 24, maxHumidity: 65 }];
       const opts = list.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
       $('avRoom').innerHTML = opts;
       $('atRoom').innerHTML = opts;
-      $('filterRoom').innerHTML = '<option value="">Semua Ruang</option>' + opts;
-      $('tempFilterRoom').innerHTML = '<option value="">Semua Ruang</option>' + opts;
+      $('filterRoom').innerHTML = '<option value="">All Rooms</option>' + opts;
+      $('tempFilterRoom').innerHTML = '<option value="">All Rooms</option>' + opts;
     }
 
     function renderKpis() {
       const m = $('filterMonth').value || todayMonth();
-      const inside = visits.filter(v => v.status === 'inside').length;
-      const mVisits = visits.filter(v => v.monthKey === m).length;
-      const mAlerts = temps.filter(t => t.monthKey === m && t.alert).length;
-      $('kpiInside').textContent = inside;
-      $('kpiVisits').textContent = mVisits;
-      $('kpiMonthSub').textContent = m;
-      $('kpiAlerts').textContent = mAlerts;
-      $('kpiAlertCard').classList.toggle('warn', mAlerts > 0);
+      $('kpiInside').textContent = visits.filter(v => v.status === 'inside').length;
+      $('kpiVisits').textContent = visits.filter(v => v.monthKey === m).length;
+      const alerts = temps.filter(t => t.monthKey === m && t.alert).length;
+      $('kpiAlerts').textContent = alerts;
       if (temps.length) {
         const last = temps[0];
         $('kpiTemp').textContent = `${last.tempC}°C`;
-        $('kpiTempSub').textContent = `${last.roomName || last.roomId} • ${fmtTime(last.recordedAt)}`;
-        $('kpiTempCard').classList.toggle('warn', !!last.alert);
-        $('kpiTempCard').classList.toggle('ok', !last.alert);
+        $('kpiTemp').style.color = last.alert ? '#f87171' : 'var(--emerald)';
       } else {
         $('kpiTemp').textContent = '—';
-        $('kpiTempSub').textContent = 'Belum ada log';
       }
     }
 
     function renderVisits() {
-      const m = $('filterMonth').value;
-      const r = $('filterRoom').value;
-      const s = $('filterStatus').value;
-      const filtered = visits.filter(v =>
-        (!m || v.monthKey === m) &&
-        (!r || v.roomId === r) &&
-        (!s || v.status === s)
-      );
+      const m = $('filterMonth').value, r = $('filterRoom').value, s = $('filterStatus').value;
+      const filtered = visits.filter(v => (!m || v.monthKey === m) && (!r || v.roomId === r) && (!s || v.status === s));
       if (!filtered.length) {
-        $('visitsBody').innerHTML = '<tr><td colspan="7" class="muted">Belum ada data kunjungan sesuai filter.</td></tr>';
+        $('visitsBody').innerHTML = '<tr><td colspan="7" class="muted">No visit records match the current filter.</td></tr>';
         return;
       }
       $('visitsBody').innerHTML = filtered.map(v => `
@@ -318,26 +302,25 @@
           <td>${esc(v.roomName || v.roomId)}</td>
           <td><strong>${esc(v.visitorName)}</strong>${v.company ? `<br><span class="muted">${esc(v.company)}</span>` : ''}${v.phone ? `<br><span class="muted">${esc(v.phone)}</span>` : ''}</td>
           <td>${esc(v.purpose)}${v.escort ? `<br><span class="muted">PIC: ${esc(v.escort)}</span>` : ''}</td>
-          <td><span class="pill ${v.status === 'inside' ? 'badge-in' : 'badge-out'}">${v.status === 'inside' ? 'Di Dalam' : 'Keluar'}</span></td>
+          <td><span class="status-pill ${v.status === 'inside' ? 'st-prog' : 'st-done'}">${v.status === 'inside' ? 'Inside' : 'Out'}</span></td>
           <td style="white-space:nowrap">
-            ${v.status === 'inside' ? `<button type="button" class="btn small" data-checkout="${esc(v.id)}">Check-Out</button>` : ''}
-            ${isAdmin ? `<button type="button" class="btn ghost small" data-delvisit="${esc(v.id)}">Hapus</button>` : ''}
+            ${v.status === 'inside' ? `<button type="button" class="btn btn-primary btn-sm" data-checkout="${esc(v.id)}">Check Out</button>` : ''}
+            ${isAdmin ? `<button type="button" class="btn btn-ghost btn-sm" data-delvisit="${esc(v.id)}">Delete</button>` : ''}
           </td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
     }
 
     function renderTempChart(filtered) {
       const wrap = $('tempChartWrap');
       const data = [...filtered].slice(0, 24).reverse();
       if (data.length < 2) {
-        wrap.innerHTML = '<div class="muted" style="font-size:13px">Butuh minimal 2 log suhu untuk menampilkan grafik tren.</div>';
+        wrap.innerHTML = '<div class="muted" style="font-size:13px">At least 2 temperature logs are needed to display the trend chart.</div>';
         return;
       }
-      const selectedRoom = $('tempFilterRoom').value ? roomById($('tempFilterRoom').value) : (rooms[0] || { maxTemp: 24, minTemp: 16 });
-      const maxThr = Number(selectedRoom.maxTemp || 24);
+      const selRoom = $('tempFilterRoom').value ? roomById($('tempFilterRoom').value) : (rooms[0] || { maxTemp: 24, minTemp: 16 });
+      const maxThr = Number(selRoom.maxTemp || 24);
       const vals = data.map(d => Number(d.tempC));
-      const yMin = Math.floor(Math.min(...vals, Number(selectedRoom.minTemp || 16)) - 2);
+      const yMin = Math.floor(Math.min(...vals, Number(selRoom.minTemp || 16)) - 2);
       const yMax = Math.ceil(Math.max(...vals, maxThr) + 2);
       const W = 720, H = 190, pl = 42, pr = 16, pt = 18, pb = 28;
       const cw = W - pl - pr, ch = H - pt - pb;
@@ -345,33 +328,23 @@
       const yPos = v => pt + (1 - (v - yMin) / Math.max(1, yMax - yMin)) * ch;
       const pts = data.map((d, i) => `${xPos(i).toFixed(1)},${yPos(Number(d.tempC)).toFixed(1)}`).join(' ');
       const thrY = yPos(maxThr).toFixed(1);
-      const dots = data.map((d, i) => {
-        const cx = xPos(i).toFixed(1), cy = yPos(Number(d.tempC)).toFixed(1);
-        const col = d.alert ? '#f87171' : '#38bdf8';
-        return `<circle cx="${cx}" cy="${cy}" r="3.6" fill="${col}"><title>${esc(fmtTime(d.recordedAt))}: ${d.tempC}°C</title></circle>`;
-      }).join('');
-      const labels = [yMin, Math.round((yMin + yMax) / 2), yMax].map(v =>
-        `<text x="${pl - 8}" y="${yPos(v) + 4}" text-anchor="end" fill="#94a3b8" font-size="11">${v}°C</text>`
-      ).join('');
-      wrap.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:720px;display:block">
-          <line x1="${pl}" y1="${thrY}" x2="${W - pr}" y2="${thrY}" stroke="#f87171" stroke-dasharray="5 5" stroke-width="1.3"/>
-          <text x="${W - pr}" y="${Math.max(12, thrY - 5)}" text-anchor="end" fill="#f87171" font-size="10.5">Batas Maks ${maxThr}°C</text>
-          ${labels}
-          <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${pts}"/>
-          ${dots}
-          <text x="${pl}" y="${H - 8}" fill="#64748b" font-size="10.5">${esc(fmtTime(data[0].recordedAt))}</text>
-          <text x="${W - pr}" y="${H - 8}" text-anchor="end" fill="#64748b" font-size="10.5">${esc(fmtTime(data[data.length - 1].recordedAt))}</text>
-        </svg>`;
+      const dots = data.map((d, i) => `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(Number(d.tempC)).toFixed(1)}" r="3.6" fill="${d.alert ? '#f87171' : '#38bdf8'}"><title>${esc(fmtTime(d.recordedAt))}: ${d.tempC}°C</title></circle>`).join('');
+      const labels = [yMin, Math.round((yMin + yMax) / 2), yMax].map(v => `<text x="${pl - 8}" y="${yPos(v) + 4}" text-anchor="end" fill="#94a3b8" font-size="11">${v}°C</text>`).join('');
+      wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:720px;display:block">
+        <line x1="${pl}" y1="${thrY}" x2="${W - pr}" y2="${thrY}" stroke="#f87171" stroke-dasharray="5 5" stroke-width="1.3"/>
+        <text x="${W - pr}" y="${Math.max(12, thrY - 5)}" text-anchor="end" fill="#f87171" font-size="10.5">Max ${maxThr}°C</text>
+        ${labels}<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${pts}"/>${dots}
+        <text x="${pl}" y="${H - 8}" fill="#64748b" font-size="10.5">${esc(fmtTime(data[0].recordedAt))}</text>
+        <text x="${W - pr}" y="${H - 8}" text-anchor="end" fill="#64748b" font-size="10.5">${esc(fmtTime(data[data.length - 1].recordedAt))}</text>
+      </svg>`;
     }
 
     function renderTemps() {
-      const m = $('tempFilterMonth').value;
-      const r = $('tempFilterRoom').value;
+      const m = $('filterMonth').value, r = $('tempFilterRoom').value;
       const filtered = temps.filter(t => (!m || t.monthKey === m) && (!r || t.roomId === r));
       renderTempChart(filtered);
       if (!filtered.length) {
-        $('tempsBody').innerHTML = '<tr><td colspan="8" class="muted">Belum ada log suhu sesuai filter.</td></tr>';
+        $('tempsBody').innerHTML = '<tr><td colspan="8" class="muted">No temperature logs match the current filter.</td></tr>';
         return;
       }
       $('tempsBody').innerHTML = filtered.map(t => `
@@ -381,77 +354,45 @@
           <td><strong>${t.tempC}°C</strong></td>
           <td>${t.humidity !== null && t.humidity !== undefined ? t.humidity + '%' : '—'}</td>
           <td>AC: ${esc(t.acStatus || 'Normal')}<br>UPS: ${esc(t.upsStatus || 'Normal')}</td>
-          <td><span class="pill ${t.alert ? 'badge-alert' : 'badge-out'}">${t.alert ? '⚠ Alert' : 'Normal'}</span></td>
+          <td><span class="status-pill ${t.alert ? 'st-open' : 'st-done'}">${t.alert ? '⚠ Alert' : 'Normal'}</span></td>
           <td>${esc(t.recordedBy || '')}${t.notes ? `<br><span class="muted">${esc(t.notes)}</span>` : ''}</td>
-          <td>${isAdmin ? `<button type="button" class="btn ghost small" data-deltemp="${esc(t.id)}">Hapus</button>` : '—'}</td>
-        </tr>
-      `).join('');
+          <td>${isAdmin ? `<button type="button" class="btn btn-ghost btn-sm" data-deltemp="${esc(t.id)}">Delete</button>` : '—'}</td>
+        </tr>`).join('');
     }
 
     function renderRooms() {
-      const list = rooms.length ? rooms : [{ id: 'server-utama', name: 'Server Room Utama', minTemp: 16, maxTemp: 24, maxHumidity: 65 }];
+      const list = rooms.length ? rooms : [{ id: 'server-utama', name: 'Main Server Room', minTemp: 16, maxTemp: 24, maxHumidity: 65 }];
       $('roomGrid').innerHTML = list.map(r => {
         const url = `${location.origin}/server-room/?room=${encodeURIComponent(r.id)}`;
-        return `
-          <div class="sr-room-card">
-            <h4>${esc(r.name)}</h4>
-            <div class="meta">ID: <code>${esc(r.id)}</code> • Aman: ${r.minTemp}–${r.maxTemp}°C • RH maks ${r.maxHumidity}%</div>
-            <div class="actions">
-              <button type="button" class="btn small" data-printqr="${esc(r.id)}">Cetak QR Pintu</button>
-              <a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">Buka Form QR</a>
-              ${isAdmin && rooms.length ? `<button type="button" class="btn ghost small" data-delroom="${esc(r.id)}">Hapus</button>` : ''}
-            </div>
-          </div>`;
+        return `<div class="sr-room-card">
+          <h4>${esc(r.name)}</h4>
+          <div class="meta">ID: <code>${esc(r.id)}</code> • Safe: ${r.minTemp}–${r.maxTemp}°C • Max RH ${r.maxHumidity}%</div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary btn-sm" data-printqr="${esc(r.id)}">Print Door QR</button>
+            <a class="btn btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener">Open QR Form</a>
+            ${isAdmin && rooms.length ? `<button type="button" class="btn btn-ghost btn-sm" data-delroom="${esc(r.id)}">Delete</button>` : ''}
+          </div>
+        </div>`;
       }).join('');
     }
 
     async function loadAll() {
-      try {
-        const rs = await getDocs(collection(db, 'server_rooms'));
-        rooms = rs.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (e) { rooms = []; }
-      try {
-        const vs = await getDocs(collection(db, 'server_room_visits'));
-        visits = vs.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(b.timeIn || '').localeCompare(String(a.timeIn || '')));
-      } catch (e) { visits = []; }
-      try {
-        const ts = await getDocs(collection(db, 'server_room_temps'));
-        temps = ts.docs.map(d => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => String(b.recordedAt || '').localeCompare(String(a.recordedAt || '')));
-      } catch (e) { temps = []; }
-      populateRoomSelects();
-      renderKpis();
-      renderVisits();
-      renderTemps();
-      renderRooms();
+      try { rooms = (await getDocs(collection(db, 'server_rooms'))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { rooms = []; }
+      try { visits = (await getDocs(collection(db, 'server_room_visits'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.timeIn || '').localeCompare(String(a.timeIn || ''))); } catch (e) { visits = []; }
+      try { temps = (await getDocs(collection(db, 'server_room_temps'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.recordedAt || '').localeCompare(String(a.recordedAt || ''))); } catch (e) { temps = []; }
+      populateRoomSelects(); renderKpis(); renderVisits(); renderTemps(); renderRooms();
     }
 
-    // Actions
     $('visitsBody').addEventListener('click', async e => {
       const co = e.target.closest('[data-checkout]');
-      if (co) {
-        await updateDoc(doc(db, 'server_room_visits', co.dataset.checkout), {
-          status: 'out', timeOut: new Date().toISOString()
-        });
-        await loadAll();
-        return;
-      }
+      if (co) { await updateDoc(doc(db, 'server_room_visits', co.dataset.checkout), { status: 'out', timeOut: new Date().toISOString() }); showToast('Checked out!'); await loadAll(); return; }
       const dl = e.target.closest('[data-delvisit]');
-      if (dl && isAdmin && confirm('Hapus log kunjungan ini?')) {
-        await deleteDoc(doc(db, 'server_room_visits', dl.dataset.delvisit));
-        await loadAll();
-      }
+      if (dl && isAdmin && confirm('Delete this visit log?')) { await deleteDoc(doc(db, 'server_room_visits', dl.dataset.delvisit)); await loadAll(); }
     });
-
     $('tempsBody').addEventListener('click', async e => {
       const dl = e.target.closest('[data-deltemp]');
-      if (dl && isAdmin && confirm('Hapus log suhu ini?')) {
-        await deleteDoc(doc(db, 'server_room_temps', dl.dataset.deltemp));
-        await loadAll();
-      }
+      if (dl && isAdmin && confirm('Delete this temperature log?')) { await deleteDoc(doc(db, 'server_room_temps', dl.dataset.deltemp)); await loadAll(); }
     });
-
     $('roomGrid').addEventListener('click', async e => {
       const pq = e.target.closest('[data-printqr]');
       if (pq) {
@@ -464,106 +405,69 @@
         return;
       }
       const dr = e.target.closest('[data-delroom]');
-      if (dr && isAdmin && confirm('Hapus ruang ini dari daftar?')) {
-        await deleteDoc(doc(db, 'server_rooms', dr.dataset.delroom));
-        await loadAll();
-      }
+      if (dr && isAdmin && confirm('Delete this room?')) { await deleteDoc(doc(db, 'server_rooms', dr.dataset.delroom)); await loadAll(); }
     });
 
     $('adminVisitForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const r = roomById($('avRoom').value);
-      const k = nowKeys();
+      const r = roomById($('avRoom').value), k = nowKeys();
       await addDoc(collection(db, 'server_room_visits'), {
-        roomId: r.id, roomName: r.name,
-        visitorName: $('avName').value.trim(),
-        company: $('avCompany').value.trim(),
-        phone: $('avPhone').value.trim(),
-        purpose: $('avPurpose').value.trim(),
-        escort: $('avEscort').value.trim(),
-        timeIn: k.iso, timeOut: '', status: 'inside',
-        dateKey: k.dateKey, monthKey: k.monthKey
+        roomId: r.id, roomName: r.name, visitorName: $('avName').value.trim(),
+        company: $('avCompany').value.trim(), phone: $('avPhone').value.trim(),
+        purpose: $('avPurpose').value.trim(), escort: $('avEscort').value.trim(),
+        timeIn: k.iso, timeOut: '', status: 'inside', dateKey: k.dateKey, monthKey: k.monthKey
       });
-      $('adminVisitForm').reset();
-      $('avMsg').textContent = 'Check-in tersimpan!';
-      setTimeout(() => { $('avMsg').textContent = ''; }, 2500);
-      await loadAll();
+      $('adminVisitForm').reset(); showToast('Check-in recorded!'); await loadAll();
     });
-
     $('adminTempForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const r = roomById($('atRoom').value);
-      const tempC = Number($('atTemp').value);
-      const hRaw = $('atHum').value;
-      const humidity = hRaw === '' ? null : Number(hRaw);
-      const acStatus = $('atAc').value;
-      const upsStatus = $('atUps').value;
-      const alert = tempC > Number(r.maxTemp || 24) || tempC < Number(r.minTemp || 16) ||
-                    (humidity !== null && humidity > Number(r.maxHumidity || 65)) ||
-                    acStatus !== 'Normal' || upsStatus !== 'Normal';
+      const r = roomById($('atRoom').value), tempC = Number($('atTemp').value);
+      const hRaw = $('atHum').value, humidity = hRaw === '' ? null : Number(hRaw);
+      const acStatus = $('atAc').value, upsStatus = $('atUps').value;
+      const alert = tempC > Number(r.maxTemp || 24) || tempC < Number(r.minTemp || 16) || (humidity !== null && humidity > Number(r.maxHumidity || 65)) || acStatus !== 'Normal' || upsStatus !== 'Normal';
       const k = nowKeys();
       await addDoc(collection(db, 'server_room_temps'), {
         roomId: r.id, roomName: r.name, tempC, humidity, acStatus, upsStatus,
-        notes: $('atNotes').value.trim(),
-        recordedBy: user.email.split('@')[0],
+        notes: $('atNotes').value.trim(), recordedBy: user.email.split('@')[0],
         recordedAt: k.iso, dateKey: k.dateKey, monthKey: k.monthKey, alert
       });
-      $('adminTempForm').reset();
-      $('atMsg').textContent = alert ? 'Log tersimpan (⚠ Alert!)' : 'Log suhu tersimpan!';
-      setTimeout(() => { $('atMsg').textContent = ''; }, 2500);
-      await loadAll();
+      $('adminTempForm').reset(); showToast(alert ? 'Saved (⚠ Alert!)' : 'Temperature logged!'); await loadAll();
     });
-
     $('roomForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!isAdmin) return;
       const id = $('rId').value.trim().toLowerCase();
       await setDoc(doc(db, 'server_rooms', id), {
-        name: $('rName').value.trim(),
-        minTemp: Number($('rMin').value || 16),
-        maxTemp: Number($('rMax').value || 24),
-        maxHumidity: Number($('rHum').value || 65)
+        name: $('rName').value.trim(), minTemp: Number($('rMin').value || 16),
+        maxTemp: Number($('rMax').value || 24), maxHumidity: Number($('rHum').value || 65)
       });
-      $('roomForm').reset();
-      $('rMsg').textContent = 'Ruang tersimpan!';
-      setTimeout(() => { $('rMsg').textContent = ''; }, 2500);
-      await loadAll();
+      $('roomForm').reset(); showToast('Room saved!'); await loadAll();
     });
 
-    function dlCsv(filename, headers, rows) {
-      const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const lines = [headers.map(csvCell).join(',')].concat(rows.map(r => r.map(csvCell).join(',')));
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const dlCsv = (fn, headers, rows) => {
+      const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const lines = [headers.map(cell).join(',')].concat(rows.map(r => r.map(cell).join(',')));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-    }
-
-    $('exportVisitsBtn').addEventListener('click', () => {
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = fn; a.click();
+    };
+    $('btnExportCsv').addEventListener('click', () => {
       const m = $('filterMonth').value;
-      const rows = visits.filter(v => !m || v.monthKey === m).map(v => [
-        v.timeIn, v.timeOut, v.roomName || v.roomId, v.visitorName, v.company, v.phone, v.purpose, v.escort, v.status
-      ]);
-      dlCsv(`server-room-visits-${m || 'all'}.csv`,
-        ['Time In', 'Time Out', 'Room', 'Visitor', 'Company', 'Phone', 'Purpose', 'Escort', 'Status'], rows);
+      if (activeTab === 'temps') {
+        dlCsv(`server-room-temps-${m || 'all'}.csv`,
+          ['Recorded At', 'Room', 'Temp C', 'Humidity %', 'AC', 'UPS', 'Status', 'Recorded By', 'Notes'],
+          temps.filter(t => !m || t.monthKey === m).map(t => [t.recordedAt, t.roomName || t.roomId, t.tempC, t.humidity, t.acStatus, t.upsStatus, t.alert ? 'ALERT' : 'OK', t.recordedBy, t.notes]));
+      } else {
+        dlCsv(`server-room-visits-${m || 'all'}.csv`,
+          ['Time In', 'Time Out', 'Room', 'Visitor', 'Company', 'Phone', 'Purpose', 'Escort', 'Status'],
+          visits.filter(v => !m || v.monthKey === m).map(v => [v.timeIn, v.timeOut, v.roomName || v.roomId, v.visitorName, v.company, v.phone, v.purpose, v.escort, v.status]));
+      }
     });
 
-    $('exportTempsBtn').addEventListener('click', () => {
-      const m = $('tempFilterMonth').value;
-      const rows = temps.filter(t => !m || t.monthKey === m).map(t => [
-        t.recordedAt, t.roomName || t.roomId, t.tempC, t.humidity, t.acStatus, t.upsStatus, t.alert ? 'ALERT' : 'OK', t.recordedBy, t.notes
-      ]);
-      dlCsv(`server-room-temps-${m || 'all'}.csv`,
-        ['Recorded At', 'Room', 'Temp C', 'Humidity %', 'AC', 'UPS', 'Status', 'Recorded By', 'Notes'], rows);
-    });
+    ['filterMonth', 'filterRoom', 'filterStatus'].forEach(id => $(id).addEventListener('change', () => { renderKpis(); renderVisits(); renderTemps(); }));
+    $('tempFilterRoom').addEventListener('change', renderTemps);
 
-    ['filterMonth', 'filterRoom', 'filterStatus'].forEach(id => $(id).addEventListener('change', () => { renderKpis(); renderVisits(); }));
-    ['tempFilterMonth', 'tempFilterRoom'].forEach(id => $(id).addEventListener('change', renderTemps));
-
-    // Boot
     $('filterMonth').value = todayMonth();
-    $('tempFilterMonth').value = todayMonth();
     user = await requireRole(['admin', 'it']);
     isAdmin = user.studioRole === 'admin';
     $('userEmail').textContent = user.email;
