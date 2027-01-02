@@ -1,4 +1,4 @@
-const CACHE_NAME = 'it-studio-v32c';
+const CACHE_NAME = 'it-studio-v33';
 const SHELL_ASSETS = [
   '/manifest.json',
   '/i18n.js',
