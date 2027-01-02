@@ -17,6 +17,8 @@
     .nm-mon-head .meta { font-size:12.5px; color:var(--muted); }
     .nm-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .nm-frame-box { width:100%; height:440px; border:1px solid rgba(148,163,184,0.2); border-radius:12px; background:#0b1220; }
+    .nm-img-wrap { width:100%; border:1px solid rgba(148,163,184,0.2); border-radius:12px; background:#fff; padding:12px; text-align:center; overflow-x:auto; }
+    .nm-img-wrap img { max-width:100%; height:auto; display:inline-block; }
     .nm-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-bottom:16px; }
     .nm-chart-box { background:rgba(2,6,23,0.45); border:1px solid rgba(148,163,184,0.16); border-radius:12px; padding:14px; }
     .nm-chart-box h4 { margin:0 0 10px; font-size:13px; color:#cbd5e1; }
@@ -81,6 +83,7 @@
             <input type="month" id="incFilterMonth" style="width:auto;padding:8px 12px">
             <button type="button" class="btn btn-primary btn-sm" id="tabMonitors">Live Monitors</button>
             <button type="button" class="btn btn-ghost btn-sm" id="tabIncidents">ISP Downtime Log</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tabHealth">Live Hotel Health</button>
           </div>
           <button type="button" class="btn btn-slate btn-sm" id="exportIncBtn">⬇ Export CSV</button>
         </div>
@@ -116,6 +119,11 @@
                 <div class="muted" style="font-size:12px" id="frameSub"></div>
               </div>
               <div class="nm-actions">
+                <select id="frameMode" style="width:auto;padding:6px 10px">
+                  <option value="auto">Mode: Auto</option>
+                  <option value="img">Mode: Image (Cacti)</option>
+                  <option value="iframe">Mode: Iframe</option>
+                </select>
                 <select id="frameRefresh" style="width:auto;padding:6px 10px">
                   <option value="0">Auto-refresh: Off</option>
                   <option value="60000">Auto-refresh: 1 min</option>
@@ -126,8 +134,9 @@
                 <button type="button" class="btn btn-ghost btn-sm" id="frameCloseBtn">Close</button>
               </div>
             </div>
-            <iframe id="frameEl" class="nm-frame-box" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-            <p class="muted" style="font-size:12.5px;margin:8px 0 0">If the graph stays blank (blocked by ISP login or X-Frame-Options), click <strong>Open in New Tab</strong>.</p>
+            <div class="nm-img-wrap" id="imgWrap" style="display:none"><img id="graphImgEl" alt="Network Graph"></div>
+            <iframe id="frameEl" class="nm-frame-box" style="display:none" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+            <p class="muted" id="frameHint" style="font-size:12.5px;margin:8px 0 0">If the graph stays blank (blocked by ISP login or X-Frame-Options), click <strong>Open in New Tab</strong>.</p>
           </div>
         </section>
 
@@ -174,6 +183,35 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 3: LIVE HOTEL HEALTH (FROM LOCAL PC AGENT) -->
+        <section id="secHealth" style="display:none">
+          <div class="panel" style="margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <div>
+                <h3 style="margin:0 0 4px;font-size:1rem" id="healthTitle">Hotel Monitoring Agent</h3>
+                <div class="muted" style="font-size:12.5px" id="healthMeta">Waiting for data from local PC agent (<code>agent/hotel-monitor-agent.js</code>)</div>
+              </div>
+              <div class="nm-actions">
+                <span class="status-pill st-deg" id="healthBadge">No Data</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="healthRefreshBtn">Refresh</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px">
+            <div class="nm-chart-box" style="margin:0">
+              <h4>Internet Ping Latency Trend (ms)</h4>
+              <div id="healthChart"><div class="muted" style="font-size:13px">Latency chart will appear once the PC agent sends at least 2 readings.</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="nm-mon-grid" id="healthGrid">
+              <div class="muted" style="font-size:13.5px">No health data yet. Run <code>node hotel-monitor-agent.js</code> on the hotel PC to start sending status.</div>
+            </div>
+          </div>
+        </section>
       </main>
       <footer class="site-footer">@2026 - IT Aloft Kebonjer</footer>
     </div>
@@ -184,7 +222,7 @@
   <script type="module">
     import {
       auth, db, requireRole, signOut,
-      collection, getDocs, addDoc, updateDoc, deleteDoc, doc
+      collection, getDoc, getDocs, addDoc, updateDoc, deleteDoc, doc
     } from '/fb.js';
 
     const $ = id => document.getElementById(id);
@@ -213,15 +251,17 @@
     const showToast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tmr); tmr = setTimeout(() => toastEl.classList.remove('show'), 2600); };
 
     function switchTab(t) {
-      $('tabMonitors').classList.toggle('btn-primary', t === 'mon');
-      $('tabMonitors').classList.toggle('btn-ghost', t !== 'mon');
-      $('tabIncidents').classList.toggle('btn-primary', t === 'inc');
-      $('tabIncidents').classList.toggle('btn-ghost', t !== 'inc');
-      $('secMonitors').style.display = t === 'mon' ? 'block' : 'none';
-      $('secIncidents').style.display = t === 'inc' ? 'block' : 'none';
+      ['mon', 'inc', 'health'].forEach(k => {
+        const b = k === 'mon' ? $('tabMonitors') : (k === 'inc' ? $('tabIncidents') : $('tabHealth'));
+        const s = k === 'mon' ? $('secMonitors') : (k === 'inc' ? $('secIncidents') : $('secHealth'));
+        b.classList.toggle('btn-primary', t === k);
+        b.classList.toggle('btn-ghost', t !== k);
+        s.style.display = t === k ? 'block' : 'none';
+      });
     }
     $('tabMonitors').addEventListener('click', () => switchTab('mon'));
     $('tabIncidents').addEventListener('click', () => switchTab('inc'));
+    $('tabHealth').addEventListener('click', () => { switchTab('health'); loadHealth(); });
     $('btnQuickInc').addEventListener('click', () => { switchTab('inc'); $('iIsp').focus(); $('incFormPanel').scrollIntoView({ behavior:'smooth', block:'nearest' }); });
 
     let user = null, isAdmin = false, monitors = [], incidents = [], currentFrameUrl = '', refreshTimer = null;
@@ -305,35 +345,155 @@
         </td></tr>`).join('');
     }
 
+
+    let healthSummary = null, healthHistory = [];
+    async function loadHealth() {
+      try {
+        const snap = await getDoc(doc(db, 'network_health', 'main'));
+        healthSummary = snap.exists() ? snap.data() : null;
+      } catch (e) { healthSummary = null; }
+      try {
+        const hs = await getDocs(collection(db, 'network_health', 'main', 'history'));
+        healthHistory = hs.docs.map(d => d.data())
+          .sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || '')))
+          .slice(-24);
+      } catch (e) { healthHistory = []; }
+      renderHealth();
+      renderKpis();
+    }
+    function renderHealth() {
+      const badge = $('healthBadge');
+      if (!healthSummary) {
+        badge.className = 'status-pill st-deg';
+        badge.textContent = 'No Data';
+        $('healthMeta').innerHTML = 'Waiting for data from local PC agent (<code>agent/hotel-monitor-agent.js</code>)';
+        $('healthGrid').innerHTML = '<div class="muted" style="font-size:13.5px">No health data yet. Run <code>node hotel-monitor-agent.js</code> on the hotel PC to start sending status.</div>';
+        $('healthChart').innerHTML = '<div class="muted" style="font-size:13px">Latency chart will appear once the PC agent sends at least 2 readings.</div>';
+        return;
+      }
+      const ageMin = Math.round((Date.now() - new Date(healthSummary.updatedAt).getTime()) / 60000);
+      const stale = isNaN(ageMin) || ageMin > 10;
+      $('healthTitle').textContent = healthSummary.label || 'Hotel Monitoring Agent';
+      $('healthMeta').textContent = `Host: ${healthSummary.hostname || '-'} • Updated: ${fmtDT(healthSummary.updatedAt)} (${stale ? 'stale > 10m' : ageMin + 'm ago'}) • Avg Ping: ${healthSummary.internetAvgMs ?? '—'} ms`;
+      if (stale) { badge.className = 'status-pill st-down'; badge.textContent = 'Agent Offline'; }
+      else if (healthSummary.overallStatus === 'down') { badge.className = 'status-pill st-down'; badge.textContent = 'Internet Down'; }
+      else if (healthSummary.overallStatus === 'warn') { badge.className = 'status-pill st-deg'; badge.textContent = 'Slow / Warning'; }
+      else { badge.className = 'status-pill st-up'; badge.textContent = 'Agent Online'; }
+
+      const targets = Array.isArray(healthSummary.targets) ? healthSummary.targets : [];
+      $('healthGrid').innerHTML = targets.length ? targets.map(t => {
+        const cls = t.status === 'down' ? 'st-down' : (t.status === 'warn' ? 'st-deg' : 'st-up');
+        const lbl = t.status === 'down' ? 'DOWN' : (t.status === 'warn' ? 'SLOW' : 'UP');
+        return `<div class="nm-mon-card">
+          <div class="nm-mon-head">
+            <div><h4>${esc(t.name)}</h4><div class="meta">${esc(t.host)} • ${esc(String(t.type || 'lan').toUpperCase())}</div></div>
+            <span class="status-pill ${cls}">${lbl}</span>
+          </div>
+          <div style="display:flex;gap:18px;font-size:13px;color:#cbd5e1">
+            <span>Latency: <strong>${t.avgMs !== null && t.avgMs !== undefined ? t.avgMs + ' ms' : '—'}</strong></span>
+            <span>Loss: <strong>${t.lossPct ?? 0}%</strong></span>
+          </div>
+        </div>`;
+      }).join('') : '<div class="muted">No targets reported.</div>';
+
+      const ptsData = healthHistory.filter(h => h.internetAvgMs !== null && h.internetAvgMs !== undefined);
+      if (ptsData.length < 2) {
+        $('healthChart').innerHTML = '<div class="muted" style="font-size:13px">Latency chart will appear once the PC agent sends at least 2 readings.</div>';
+      } else {
+        const vals = ptsData.map(p => Number(p.internetAvgMs));
+        const yMin = 0, yMax = Math.max(40, Math.ceil(Math.max(...vals) * 1.2));
+        const W = 720, H = 175, pl = 42, pr = 16, pt = 14, pb = 26, cw = W - pl - pr, ch = H - pt - pb;
+        const xPos = i => pl + (i / (ptsData.length - 1)) * cw;
+        const yPos = v => pt + (1 - (v - yMin) / Math.max(1, yMax - yMin)) * ch;
+        const pts = ptsData.map((d, i) => `${xPos(i).toFixed(1)},${yPos(Number(d.internetAvgMs)).toFixed(1)}`).join(' ');
+        const dots = ptsData.map((d, i) => `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(Number(d.internetAvgMs)).toFixed(1)}" r="3.4" fill="#38bdf8"><title>${esc(fmtDT(d.ts))}: ${d.internetAvgMs} ms</title></circle>`).join('');
+        $('healthChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:720px;display:block">
+          <text x="${pl - 8}" y="${yPos(yMax) + 4}" text-anchor="end" fill="#94a3b8" font-size="10.5">${yMax}ms</text>
+          <text x="${pl - 8}" y="${yPos(Math.round(yMax / 2)) + 4}" text-anchor="end" fill="#94a3b8" font-size="10.5">${Math.round(yMax / 2)}ms</text>
+          <text x="${pl - 8}" y="${yPos(0) + 4}" text-anchor="end" fill="#94a3b8" font-size="10.5">0ms</text>
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${pts}"/>${dots}
+          <text x="${pl}" y="${H - 6}" fill="#64748b" font-size="10.5">${esc(fmtDT(ptsData[0].ts))}</text>
+          <text x="${W - pr}" y="${H - 6}" text-anchor="end" fill="#64748b" font-size="10.5">${esc(fmtDT(ptsData[ptsData.length - 1].ts))}</text>
+        </svg>`;
+      }
+    }
+    $('healthRefreshBtn').addEventListener('click', loadHealth);
+
     async function loadAll() {
       try { monitors = (await getDocs(collection(db, 'network_monitors'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))); } catch (e) { monitors = []; }
       try { incidents = (await getDocs(collection(db, 'isp_incidents'))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.startTime || '').localeCompare(String(a.startTime || ''))); } catch (e) { incidents = []; }
       renderKpis(); renderMonitors(); renderIncidents();
     }
 
+    let currentMonitor = null;
+    function toCactiImageUrl(url) {
+      try {
+        const u = new URL(url);
+        if (u.pathname.endsWith('/graph.php') || u.pathname === '/graph.php') {
+          u.pathname = u.pathname.replace(/graph\.php$/, 'graph_image.php');
+          if (u.searchParams.get('rra_id') === 'all') u.searchParams.set('rra_id', '1');
+        }
+        return u.toString();
+      } catch (e) { return url; }
+    }
+    function shouldUseImg(m) {
+      const mode = $('frameMode').value;
+      if (mode === 'img') return true;
+      if (mode === 'iframe') return false;
+      const u = String(m.url || '').toLowerCase();
+      return m.type === 'Cacti / NMS' || u.includes('graph.php') || u.includes('graph_image.php') || /\.(png|jpg|jpeg|gif|webp)(\?|$)/i.test(u);
+    }
+    function withCacheBust(url) {
+      return url + (url.includes('?') ? '&' : '?') + '_ts=' + Date.now();
+    }
+    function loadPreview(m) {
+      if (!m) return;
+      if (shouldUseImg(m)) {
+        const imgUrl = toCactiImageUrl(m.url);
+        $('frameEl').style.display = 'none';
+        $('frameEl').src = 'about:blank';
+        $('imgWrap').style.display = 'block';
+        $('graphImgEl').onerror = () => {
+          $('frameHint').innerHTML = 'Image failed to load. Make sure you are signed in to the ISP NMS in this browser, or click <strong>Open in New Tab</strong>.';
+        };
+        $('graphImgEl').onload = () => {
+          $('frameHint').innerHTML = 'Displayed via direct image mode (Cacti <code>graph_image.php</code>). Click <strong>Open in New Tab</strong> for interactive zoom.';
+        };
+        $('graphImgEl').src = withCacheBust(imgUrl);
+      } else {
+        $('imgWrap').style.display = 'none';
+        $('graphImgEl').removeAttribute('src');
+        $('frameEl').style.display = 'block';
+        $('frameEl').src = m.url;
+        $('frameHint').innerHTML = 'If the graph stays blank (blocked by ISP login or X-Frame-Options), click <strong>Open in New Tab</strong>.';
+      }
+    }
     function openFrame(m) {
+      currentMonitor = m;
       currentFrameUrl = m.url;
       $('frameTitle').textContent = m.name;
       $('frameSub').textContent = `${m.type || 'Monitor'}${m.notes ? ' • ' + m.notes : ''}`;
       $('frameOpenLink').href = m.url;
-      $('frameEl').src = m.url;
       $('frameCard').style.display = 'block';
+      loadPreview(m);
       $('frameCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
     function scheduleRefresh() {
       clearInterval(refreshTimer);
       const ms = Number($('frameRefresh').value || 0);
-      if (ms > 0 && currentFrameUrl && $('frameCard').style.display !== 'none') refreshTimer = setInterval(() => { $('frameEl').src = currentFrameUrl; }, ms);
+      if (ms > 0 && currentMonitor && $('frameCard').style.display !== 'none') refreshTimer = setInterval(() => loadPreview(currentMonitor), ms);
     }
+    $('frameMode').addEventListener('change', () => { if (currentMonitor) { loadPreview(currentMonitor); scheduleRefresh(); } });
     $('frameRefresh').addEventListener('change', scheduleRefresh);
-    $('frameReloadBtn').addEventListener('click', () => { if (currentFrameUrl) $('frameEl').src = currentFrameUrl; });
-    $('frameCloseBtn').addEventListener('click', () => { clearInterval(refreshTimer); $('frameEl').src = 'about:blank'; $('frameCard').style.display = 'none'; });
+    $('frameReloadBtn').addEventListener('click', () => { if (currentMonitor) loadPreview(currentMonitor); });
+    $('frameCloseBtn').addEventListener('click', () => { clearInterval(refreshTimer); $('frameEl').src = 'about:blank'; $('graphImgEl').removeAttribute('src'); $('frameCard').style.display = 'none'; });
 
     $('monGrid').addEventListener('click', async e => {
       const pv = e.target.closest('[data-preview]');
       if (pv) { const m = monitors.find(x => x.id === pv.dataset.preview); if (m) { openFrame(m); scheduleRefresh(); } return; }
       const dm = e.target.closest('[data-delmon]');
-      if (dm && isAdmin && confirm('Delete this monitor link?')) { await deleteDoc(doc(db, 'network_monitors', dm.dataset.delmon)); await loadAll(); }
+      if (dm && isAdmin && confirm('Delete this monitor link?')) { await deleteDoc(doc(db, 'network_monitors', dm.dataset.delmon)); await loadAll();
+    await loadHealth(); }
     });
     $('monGrid').addEventListener('change', async e => {
       const sel = e.target.closest('[data-setstatus]');

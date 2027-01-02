@@ -1,0 +1,23 @@
+{
+  "projectId": "aloft-it",
+  "apiKey": "AIzaSyD72ljQgAJASYoPnfkMBauAfr9O6WFPFvw",
+  "agentId": "main",
+  "agentLabel": "Hotel Monitoring PC",
+  "authEmail": "monitor-bot@example.com",
+  "authPassword": "CHANGE_ME_PASSWORD",
+  "pingCount": 3,
+  "pingTimeoutMs": 1500,
+  "slowThresholdMs": 120,
+  "targets": [
+    {
+      "name": "Google DNS",
+      "host": "8.8.8.8",
+      "type": "internet"
+    },
+    {
+      "name": "Cloudflare DNS",
+      "host": "1.1.1.1",
+      "type": "internet"
+    }
+  ]
+}

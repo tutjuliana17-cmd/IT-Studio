@@ -154,5 +154,16 @@ service cloud.firestore {
       allow get, list, create, update: if isItOrAdmin();
       allow delete: if isAdmin();
     }
+
+    // Local Hotel Monitoring Agent (IT Staff & Super Admin only)
+    match /network_health/{agentId} {
+      allow get, list, create, update: if isItOrAdmin();
+      allow delete: if isAdmin();
+
+      match /history/{pointId} {
+        allow get, list, create, update: if isItOrAdmin();
+        allow delete: if isAdmin();
+      }
+    }
   }
 }
