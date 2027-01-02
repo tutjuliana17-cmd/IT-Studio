@@ -144,5 +144,15 @@ service cloud.firestore {
                         && request.resource.data.recordedBy.size() <= 60);
       allow update, delete: if isAdmin();
     }
+
+    // Network Monitor URLs & ISP Downtime Log (IT Staff & Super Admin only)
+    match /network_monitors/{monitorId} {
+      allow get, list, create, update: if isItOrAdmin();
+      allow delete: if isAdmin();
+    }
+    match /isp_incidents/{incidentId} {
+      allow get, list, create, update: if isItOrAdmin();
+      allow delete: if isAdmin();
+    }
   }
 }
